@@ -1,0 +1,1163 @@
+?,数据项名称,业务口径,数据口径,应用场景,大数据平台取数参考脚本,备注
+1,登记户数,统计时点数。查询截止统计时点，已办理税务登记户数。有效户剔除跨区财产税主体登记户，课征主体登记类型取单位纳税人税务登记、个体经营纳税人税务登记、临时税务登记纳税人登记、领取临时营业执照、承包租赁经营、境外企业承包工程或劳务、未办理营业执照、不需办营业执照而需有关部门批准但未经批准纳税人、异地非正常户、境外注册中资控股居民企业，纳税人状态取02筹建期、03正常、04停业、05非正常、06清算）,"取税务登记表（DJ_NSRXX）表，登记日期（DJRQ）小于等于统计截止时点，限制有效标志为Y，跨区财产税主体标志为N，课征主体登记类型代码属于1110-1137（1110单位纳税人税务登记、1120个体经营纳税人税务登记、1130 临时税务登记纳税人登记、1131领取临时营业执照、1132承包租赁经营、1133境外企业承包工程或劳务、1134未办理营业执照、1135不需办营业执照而需有关部门批准但未经批准纳税人、1136异地非正常户、1137境外注册中资控股居民企业），纳税人状态('02','03','04','05','06')（02筹建期、03正常、04停业、05非正常、06清算），按登记序号去重统计。",分地区分行业等维度统计涉税经营主体户数。,"
+select 
+ a.djxh
+,'登记认定' ywym
+,'登记户数' zbm
+,'' dlz
+,'户' dldw
+,cast(now() as string) tjrq
+,a.djrq   zdysj
+,'登记日期' zdysjmc
+from  hx_dj.dj_nsrxx a  
+where  a.yxbz='Y'
+and a.kqccsztdjbz='N'
+and cast(a.kzztdjlx_dm as double)>=1110
+and cast(a.kzztdjlx_dm as double)<=1137
+and a.nsrzt_dm in ('02','03','04','05','06')
+",
+2,新办户数,统计时期数。查询统计时间范围内涉税经营主体新办户数。“登记日期”在统计时间范围内，按登记序号去重统计。有效户剔除跨区财产税主体登记户，课征主体登记类型取单位纳税人税务登记、个体经营纳税人税务登记、临时税务登记纳税人登记、领取临时营业执照、承包租赁经营、境外企业承包工程或劳务、未办理营业执照、不需办营业执照而需有关部门批准但未经批准纳税人、异地非正常户、境外注册中资控股居民企业，纳税人状态取02筹建期、03正常、04停业、05非正常、06清算）。,"取税务登记表（DJ_NSRXX）表，限制有效标志为Y，跨区财产税主体标志为N，课征主体登记类型代码属于1110-1137（1110单位纳税人税务登记、1120个体经营纳税人税务登记、1130 临时税务登记纳税人登记、1131领取临时营业执照、1132承包租赁经营、1133境外企业承包工程或劳务、1134未办理营业执照、1135不需办营业执照而需有关部门批准但未经批准纳税人、1136异地非正常户、1137境外注册中资控股居民企业），纳税人状态('02','03','04','05','06')（02筹建期、03正常、04停业、05非正常、06清算），“登记日期”（DJRQ）在统计时间范围内，按登记序号去重统计。",分地区分行业等维度统计新办纳税人户数。,"select 
+ a.djxh
+,'登记认定' ywym
+,'新办户数' zbm
+,'' dlz
+,'户' dldw
+,cast(now() as string) tjrq
+,a.djrq   zdysj
+,'登记日期' zdysjmc
+from  hx_dj.dj_nsrxx a  
+where  a.yxbz='Y'
+and a.kqccsztdjbz='N'
+and cast(a.kzztdjlx_dm as double)>=1110
+and cast(a.kzztdjlx_dm as double)<=1137
+and a.nsrzt_dm in ('02','03','04','05','06')
+and substr(a.djrq,1,10) >= substr(cast(trunc(now(),'yy') as string),1,10)  ",
+3,注销户数,统计时期数。查询统计时间范围内涉税经营主体注销户数，剔除跨区财产税主体登记户，按登记序号去重统计。,取“税务登记表”（DJ_NSRXX），跨区财产税主体标志为N，“纳税人状态变更信息表”（DJ_NSRZTBGXXB），两表通过DJXH关联，限制“纳税人状态变更信息表”（DJ_NSRZTBGXXB）的纳税人状态为“07（注销）”，查询期起大于等于有效期起（YXQ_Q）并且查询期止小于等于有效期止（YXQ_Z），按登记序号去重统计。,分地区分行业等维度统计注销纳税人户数。,"
+select 
+ a.djxh
+,'登记认定' ywym
+,'注销户数' zbm
+,'' dlz
+,'户' dldw
+,cast(now() as string) tjrq
+,c.lrrq   zdysj
+,'注销日期' zdysjmc
+,c.YXQQ
+from  hx_dj.dj_nsrxx a 
+inner join 
+(select  b.*  
+,row_number() over(partition by b.djxh order by b.lrrq desc) rn
+from  hx_dj.DJ_NSRZTBGXXB b  
+where  b.nsrzt_dm='07'
+and to_date(b.YXQQ)>=to_date(years_add(now(),-5))
+and to_date(b.YXQZ) <=to_date(now())) c  on a.djxh=c.djxh 
+where   a.kqccsztdjbz='N'
+and c.rn=1
+
+
+",
+4,非正常户数,统计时期数。查询统计时间范围内认定为非正常、非正常注销的涉税经营主体户数，剔除跨区财产税主体登记户，按登记序号去重统计。,取“税务登记表”（DJ_NSRXX），跨区财产税主体标志为N，“纳税人状态变更信息表”（DJ_NSRZTBGXXB），两表通过DJXH关联，限制“纳税人状态变更信息表”（DJ_NSRZTBGXXB）的纳税人状态为“05（非正常）、08（非正常注销）”，查询期起大于等于有效期起（YXQ_Q）并且查询期止小于等于有效期止（YXQ_Z），按登记序号去重统计。,分地区分行业等维度统计非正常户数。,"
+select 
+ a.djxh
+,'登记认定' ywym
+,'非正常户数' zbm
+,'' dlz
+,'户' dldw
+,cast(now() as string) tjrq
+,c.lrrq   zdysj
+,'转非日期' zdysjmc
+,c.YXQQ
+from  hx_dj.dj_nsrxx a 
+inner join 
+(select  b.*  
+,row_number() over(partition by b.djxh order by b.lrrq desc) rn
+from  hx_dj.DJ_NSRZTBGXXB b  
+where  b.nsrzt_dm in ('05','08')
+and to_date(b.YXQQ)>=to_date(years_add(now(),-5))
+and to_date(b.YXQZ) <=to_date(now())) c  on a.djxh=c.djxh 
+where   a.kqccsztdjbz='N'
+and c.rn=1",
+5,纳税人缴纳税收,统计时期数，查询入库日期在统计期间内，缴纳的各项税收总额，扣除出口退税、留抵退税等所有退税，不包括海关代征进口税收，不含教育费附加等非税收入。,"条件1：入库税金整合表，限制入库日期大于等于统计日期起，入库日期小于等于统计日期止，调账类型代码为1、2、3、4，征收项目代码为101开头(税收收入)，剔除海关代征进口税收，取sjje（实缴金额）合计；
+条件2：收入退还书（zs_srths），限制退还日期大于等于统计日期起，退还日期小于等于统计日期止，调账类型代码为1、2、3、4，征收项目代码为101开头(税收收入)，剔除海关代征进口税收,取税额合计。
+最后：取条件1-条件2计算金额，即入库税金整合表的sjje（实缴金额）合计-收入退还书（zs_srths）的税额合计。",针对纳税人的税收收入统计。,"
+with rkje as (
+select  rk.djxh,rk.rkrq,sum(nvl(rk.sjje,0)) sjje from     
+(select  
+-- t.zsuuid,s.yzpzxh,t.skssqq, t.skssqz, t.tzlx_dm,t.zsxm_dm,b.rkrq
+t.djxh,
+t.sjje
+,to_date(b.rkrq) rkrq
+from  hx_zs.zs_wsz t, hx_zs.zs_jks b ,hx_zs.zs_yjsf s
+WHERE t.hzspuuid = b.spuuid 
+and t.zsuuid=s.zsuuid
+and b.zsuuid is null
+and t.skssswjg_dm = b.SKSSSWJG_DM
+and coalesce(t.tzlx_dm,'1') IN ('1','2','3','4')
+and t.zsxm_dm like '101%'
+and t.yskm_dm not in  -- 剔除海关代征进口税收
+( select  a.yskm_dm  from  hx_dm_qg.dm_gy_yskm a  where a.yskmmc rlike '进口'  and  a.zsxm_dm like '101%')
+and to_date(b.rkrq)>=to_date(years_add(now(),-5))
+and to_date(b.rkrq) <=to_date(now())
+
+union all
+select 
+-- t.zsuuid,t.skssqq, t.skssqz, s.yzpzxh,t.tzlx_dm,t.zsxm_dm,t.rkrq
+t.djxh,
+t.sjje,
+to_date(t.rkrq) rkrq
+from  hx_zs.zs_jks t,hx_zs.zs_yjsf s
+WHERE t.zsuuid=s.zsuuid
+and t.zsuuid is not null
+ and coalesce(t.tzlx_dm,'1') IN ('1','2','3','4')
+ and t.zsxm_dm like '101%'
+ and t.yskm_dm not in  -- 剔除海关代征进口税收
+( select  a.yskm_dm  from  hx_dm_qg.dm_gy_yskm a  where a.yskmmc rlike '进口'  and  a.zsxm_dm like '101%')
+ and to_date(t.rkrq)>=to_date(years_add(now(),-5))
+and to_date(t.rkrq) <=to_date(now())
+) rk
+group by rk.djxh ,rk.rkrq
+
+)
+,thje as
+(
+select 
+ t.djxh,to_date(t.thrq_1)  thrq_1
+,sum(nvl(-t.SE,0)) SE
+ from  hx_zs.zs_srths t 
+where   coalesce(t.tzlx_dm,'1') IN ('1','2','3','4')
+and t.zsxm_dm like '101%'
+and t.yskm_dm not in  -- 剔除海关代征进口税收
+( select  a.yskm_dm  from  hx_dm_qg.dm_gy_yskm a  where a.yskmmc rlike '进口'  and  a.zsxm_dm like '101%')
+and to_date(t.thrq_1)>=to_date(years_add(now(),-5))
+and to_date(t.thrq_1) <=to_date(now())
+group by t.djxh, to_date(t.thrq_1)
+ )
+ 
+select  
+ jg.djxh
+,'税款征收' ywym
+,'纳税人缴纳税收' zbm
+,sum(jg.sjje)  dlz
+,'元' dldw
+,cast(now() as string)  tjrq
+,cast(jg.rkrq as string)  zdysj
+,'入库日期' zdysjmc
+from 
+(
+select  r.djxh, cast(r.sjje as decimal(38,6)) sjje,r.rkrq  from  rkje r
+union all
+select  t.djxh,t.SE,t.thrq_1  from  thje t
+) jg where 1=1 group by jg.djxh,jg.rkrq",海关代征进口税收取值为预算科目含“进口”关键字且品目为101开头(税收收入)
+6,纳税人缴纳增值税税收,统计时期数，查询入库日期在统计期间内，缴纳增值税的税额，含免抵调库，扣除出口退税、留抵退税等所有增值税退税。,"条件1：入库税金整合表，限制入库日期大于等于统计日期起，入库日期小于等于统计日期止，调账类型代码为1、2、3、4，征收项目代码为10101(增值税)，剔除海关代征进口税收，取sjje（实缴金额）合计；
+条件2：收入退还书（zs_srths），限制退还日期大于等于统计日期起，退还日期小于等于统计日期止，调账类型代码为1、2、3、4，征收项目代码为10101(增值税),剔除海关代征进口税收，取税额合计。
+最后：取条件1-条件2计算金额，即入库税金整合表的sjje（实缴金额）合计-收入退还书（zs_srths）的税额合计。",针对纳税人统计缴纳的增值税税收收入。,"
+with rkje as (
+select  rk.djxh,rk.rkrq,sum(nvl(rk.sjje,0)) sjje from     
+(select  
+t.djxh,
+t.sjje
+,to_date(b.rkrq) rkrq
+from  hx_zs.zs_wsz t, hx_zs.zs_jks b ,hx_zs.zs_yjsf s
+WHERE t.hzspuuid = b.spuuid 
+and t.zsuuid=s.zsuuid
+and b.zsuuid is null
+and t.skssswjg_dm = b.SKSSSWJG_DM
+and coalesce(t.tzlx_dm,'1') IN ('1','2','3','4')
+and t.zsxm_dm='10101'
+and t.yskm_dm not in  -- 剔除海关代征进口税收
+( select  a.yskm_dm  from  hx_dm_qg.dm_gy_yskm a  where a.yskmmc rlike '进口'  and  a.zsxm_dm='10101')
+and to_date(b.rkrq)>=to_date(years_add(now(),-5))
+and to_date(b.rkrq) <=to_date(now())
+
+union all
+select 
+-- t.zsuuid,t.skssqq, t.skssqz, s.yzpzxh,t.tzlx_dm,t.zsxm_dm,t.rkrq
+t.djxh,
+t.sjje,
+to_date(t.rkrq) rkrq
+from  hx_zs.zs_jks t,hx_zs.zs_yjsf s
+WHERE t.zsuuid=s.zsuuid
+and t.zsuuid is not null
+ and coalesce(t.tzlx_dm,'1') IN ('1','2','3','4')
+ and t.zsxm_dm='10101'
+ and t.yskm_dm not in  -- 剔除海关代征进口税收
+( select  a.yskm_dm  from  hx_dm_qg.dm_gy_yskm a  where a.yskmmc rlike '进口'  and  a.zsxm_dm='10101')
+  and to_date(t.rkrq)>=to_date(years_add(now(),-5))
+and to_date(t.rkrq) <=to_date(now())
+) rk
+group by rk.djxh ,rk.rkrq
+)
+,thje as
+(
+select 
+ t.djxh,to_date(t.thrq_1)  thrq_1
+,sum(nvl(-t.SE,0)) SE
+ from  hx_zs.zs_srths t 
+where   coalesce(t.tzlx_dm,'1') IN ('1','2','3','4')
+and t.zsxm_dm='10101'
+and t.yskm_dm not in  -- 剔除海关代征进口税收
+( select  a.yskm_dm  from  hx_dm_qg.dm_gy_yskm a  where a.yskmmc rlike '进口'  and  a.zsxm_dm='10101')
+and to_date(t.thrq_1)>=to_date(years_add(now(),-5))
+and to_date(t.thrq_1) <=to_date(now())
+group by t.djxh, to_date(t.thrq_1)
+
+ )
+ 
+select  
+ jg.djxh
+,'税款征收' ywym
+,'纳税人缴纳增值税税收' zbm
+,sum(jg.sjje)  dlz
+,'元' dldw
+,cast(now() as string)  tjrq
+,cast(jg.rkrq as string)  zdysj
+,'入库日期' zdysjmc
+from 
+(
+select  r.djxh, cast(r.sjje as decimal(38,6)) sjje,r.rkrq  from  rkje r
+union all
+select  t.djxh,t.SE,t.thrq_1  from  thje t
+) jg where 1=1 group by jg.djxh,jg.rkrq
+
+",
+7,纳税人缴纳企业所得税税收,统计时期数，查询入库日期在统计期间内，缴纳企业所得税的税额，扣除所有企业所得税退税。,"条件1：入库税金整合表，限制入库日期大于等于统计日期起，入库日期小于等于统计日期止，调账类型代码为1、2、3、4，征收项目代码为10104(企业所得税)，取sjje（实缴金额）合计；
+条件2：收入退还书（zs_srths），限制退还日期大于等于统计日期起，退还日期小于等于统计日期止，调账类型代码为1、2、3、4，征收项目代码为10104(企业所得税),取税额合计。
+最后：取条件1-条件2计算金额，即入库税金整合表的sjje（实缴金额）合计-收入退还书（zs_srths）的税额合计。",针对纳税人统计缴纳的企业所得税税收收入。,"
+with rkje as (
+select  rk.djxh,rk.rkrq,sum(nvl(rk.sjje,0)) sjje from     
+(select  
+t.djxh,
+t.sjje
+,to_date(b.rkrq) rkrq
+from  hx_zs.zs_wsz t, hx_zs.zs_jks b ,hx_zs.zs_yjsf s
+WHERE t.hzspuuid = b.spuuid 
+and t.zsuuid=s.zsuuid
+and b.zsuuid is null
+and t.skssswjg_dm = b.SKSSSWJG_DM
+and coalesce(t.tzlx_dm,'1') IN ('1','2','3','4')
+and t.zsxm_dm='10104'
+and to_date(b.rkrq)>=to_date(years_add(now(),-5))
+and to_date(b.rkrq) <=to_date(now())
+
+union all
+select 
+-- t.zsuuid,t.skssqq, t.skssqz, s.yzpzxh,t.tzlx_dm,t.zsxm_dm,t.rkrq
+t.djxh,
+t.sjje,
+to_date(t.rkrq) rkrq
+from  hx_zs.zs_jks t,hx_zs.zs_yjsf s
+WHERE t.zsuuid=s.zsuuid
+and t.zsuuid is not null
+ and coalesce(t.tzlx_dm,'1') IN ('1','2','3','4')
+ and t.zsxm_dm='10104'
+  and to_date(t.rkrq)>=to_date(years_add(now(),-5))
+and to_date(t.rkrq) <=to_date(now())
+) rk
+group by rk.djxh ,rk.rkrq
+)
+,thje as
+(
+select 
+ t.djxh,to_date(t.thrq_1)  thrq_1
+,sum(nvl(-t.SE,0)) SE
+ from  hx_zs.zs_srths t 
+where   coalesce(t.tzlx_dm,'1') IN ('1','2','3','4')
+and t.zsxm_dm='10104'
+and to_date(t.thrq_1)>=to_date(years_add(now(),-5))
+and to_date(t.thrq_1) <=to_date(now())
+group by t.djxh, to_date(t.thrq_1)
+ )
+ 
+select  
+ jg.djxh
+,'税款征收' ywym
+,'纳税人缴纳企业所得税税收' zbm
+,sum(jg.sjje)  dlz
+,'元' dldw
+,cast(now() as string)  tjrq
+,cast(jg.rkrq as string)  zdysj
+,'入库日期' zdysjmc
+from 
+(
+select  r.djxh, cast(r.sjje as decimal(38,6)) sjje,r.rkrq  from  rkje r
+union all
+select  t.djxh,t.SE,t.thrq_1  from  thje t
+) jg where 1=1 group by jg.djxh,jg.rkrq
+
+",
+8,纳税人缴纳非税收入,统计时期数，查询入库日期在统计期间内，入库税款信息表的各项非税收入（不含税收收入、社保费收入）的实缴金额合计，扣除所有非税退税。,"条件1：入库税金整合表，限制入库日期在统计期间内，征收项目代码不为101、102（税收收入、社保费）开头，调账类型代码为1、4（未被调账的税款、调账后产生的新税款），取sjje（实缴金额）合计。
+条件2：收入退还书（zs_srths），限制退还日期大于等于统计日期起，退还日期小于等于统计日期止，调账类型代码为1、4（未被调账的税款、调账后产生的新税款），征收项目代码不为101、102（税收收入、社保费）开头,取税额合计。
+最后：取条件1-条件2计算金额，即入库税金整合表的sjje（实缴金额）合计-收入退还书（zs_srths）的税额合计。",针对纳税人统计缴纳的非税收入。,"
+with rkje as (
+select  rk.djxh,rk.rkrq,sum(nvl(rk.sjje,0)) sjje from     
+(select  
+t.djxh,
+t.sjje
+,to_date(b.rkrq) rkrq
+from  hx_zs.zs_wsz t, hx_zs.zs_jks b ,hx_zs.zs_yjsf s
+WHERE t.hzspuuid = b.spuuid 
+and t.zsuuid=s.zsuuid
+and b.zsuuid is null
+and t.skssswjg_dm = b.SKSSSWJG_DM
+and coalesce(t.tzlx_dm,'1') IN ('1','2','3','4')
+and substr(t.zsxm_dm,1,3)not in ('101','102')
+and to_date(b.rkrq)>=to_date(years_add(now(),-5))
+and to_date(b.rkrq) <=to_date(now())
+
+union all
+select 
+-- t.zsuuid,t.skssqq, t.skssqz, s.yzpzxh,t.tzlx_dm,t.zsxm_dm,t.rkrq
+t.djxh,
+t.sjje,
+to_date(t.rkrq) rkrq
+from  hx_zs.zs_jks t,hx_zs.zs_yjsf s
+WHERE t.zsuuid=s.zsuuid
+and t.zsuuid is not null
+ and coalesce(t.tzlx_dm,'1') IN ('1','2','3','4')
+ and substr(t.zsxm_dm,1,3)not in ('101','102')
+  and to_date(t.rkrq)>=to_date(years_add(now(),-5))
+and to_date(t.rkrq) <=to_date(now())
+) rk
+group by rk.djxh ,rk.rkrq
+)
+,thje as
+(
+select 
+ t.djxh,to_date(t.thrq_1)  thrq_1
+,sum(nvl(-t.SE,0)) SE
+ from  hx_zs.zs_srths t 
+where   coalesce(t.tzlx_dm,'1') IN ('1','2','3','4')
+and substr(t.zsxm_dm,1,3)not in ('101','102')
+and to_date(t.thrq_1)>=to_date(years_add(now(),-5))
+and to_date(t.thrq_1) <=to_date(now())
+group by t.djxh, to_date(t.thrq_1)
+ )
+ 
+select  
+ jg.djxh
+,'税款征收' ywym
+,'纳税人缴纳非税收入' zbm
+,sum(jg.sjje)  dlz
+,'元' dldw
+,cast(now() as string)  tjrq
+,cast(jg.rkrq as string)  zdysj
+,'入库日期' zdysjmc
+from 
+(
+select  r.djxh, cast(r.sjje as decimal(38,6)) sjje,r.rkrq  from  rkje r
+union all
+select  t.djxh,t.SE,t.thrq_1  from  thje t
+) jg where 1=1 group by jg.djxh,jg.rkrq
+
+",
+9,纳税人欠税额,"统计时点数，查询“应征归属日期”在统计期间内，纳税人超过税务机关核定的纳税期限，未按时足额缴纳的“应补退税额”合计，不含自然人欠税。
+判定欠税的条件是，缴款期限+1小于当前时间，并且“应征处理日期”为空，其中稽查税款的欠税条件是，“应征归属日期”+15天小于当前时间，并且“应征处理日期”为空。","应缴税费表（hx_zs.zs_yjsf）中，查询条件如下：
+（1）税款属性不包括“出口退税退运补税”、“其他出口退税追缴税款”和“呆账税金”。
+（2）不包括“一元以下税（费）款处理”。
+（3）征收项目为“税收收入”。
+（4）缴款期限的界定规则是：当税款属性是“查补税(费)款” 并且 查补属性是“税务稽查追征税款” 并且 税款种类不包括“滞纳金”、“涉税罚款”和“行为罚款”时，“缴款期限”为“应征归属日期”+15天，其他情况为“缴款期限”字段值。
+（5）判定欠税额：缴款期限+1小于当前时间，并且“应征处理日期”为空的应补退税额。
+（6）“应征归属日期”的界定规则是：数据表的“应征归属日期”字段和数据表中的“缴款期限”字段+1，谁大取谁。原因是，当“缴款期限”处于每月最后一天时，判定欠税是“缴款期限”+1天且税款仍未入库，此欠税额已计为下月或下一年，此时的“应征归属日期”字段可能仍是每月最后一天，因此要取大的值。
+（7）调帐类型为“未被调账的税款”和“调账后产生的新税款”。
+（8）排除自然人欠税，登记序号开头不为2。
+（9）稽查欠税的判断条件为在上述基础条件下，增加税款属性为“随机抽查自查补税”、“查补预收税款”、“稽查查补税（费）款”、“稽查查退税（费）款”；或者，查补属性是“税务稽查追征税款” 并且 税款属性包括“行为罚款”、“没收违法所得”、“涉税罚款”、“没收非法财物的拍卖款”。
+以上条件需要同时成立。
+附oracle数据库参考查询脚本：
+select ybtse,--欠税额
+case when sksx_dm = '0401'   
+       and cbsx_dm = '1'   
+       and skzl_dm not in ('20', '31', '32')    
+   THEN  yzgsrq + 15 else  jkqx  end jkqx,  --缴款期限的界定规则
+   case  when sksx_dm in ('0205', '0401', '0402', '0111') or (cbsx_dm = '1' and    
+    sksx_dm in ('0501', '0502','0503','0504')) THEN   '稽查查补税款' end  jccbbz, --税务稽查查补税款的界定规则   
+greatest(yzgsrq,jkqx+1) as yzgsrq --“应征归属日期”的界定规则
+from hx_zs.zs_yjsf  
+  where 
+  sksx_dm not in ('0109', '0406','0103') --出口退税退运补税、其他出口退税追缴税款、呆账
+  and skcllx_dm <> '6' --一元以下税（费）款处理 
+  and yjskzt_dm not in ('15', '16') --关停企业欠税、空壳企业欠税 
+  and zsxm_dm like '101%' -- 税收收入          
+  and jkqx+1 < SYSDATE  
+  and yzclrq is null  
+  and ybtse > 1 
+  and tzlx_dm in ('1', '4') --“未被调账的税款”和“调账后产生的新税款”
+  and djxh not like '2'",全国欠税情况统计分析,"
+
+with qs as 
+( 
+    select  
+ djxh,
+ ybtse,
+ yzfsrq,
+ jkqx,
+  -- “应征归属日期”的界定规则     
+   greatest( to_date(yzgsrq),date_add(to_date(jkqx),1) ) as yzgsrq,   
+  --稽查欠税的判断  
+ case when sksx_dm in ('0205', '0401', '0402', '0111') or (cbsx_dm = '1' and sksx_dm in ('0501', '0502','0503','0504')) 
+     THEN   'Y'  else 'N' end  jccbbz 
+  from  hx_zs.zs_yjsf 
+where 
+  --出口退税退运补税、其他出口退税追缴税款、呆账
+  sksx_dm not in ('0109', '0406','0103')  
+  --不包括“一元以下税（费）款处理”
+  and skcllx_dm <> '6'      
+  --征收项目为“税收收入”。   
+  and zsxm_dm like '101%'  
+  --“未被调账的税款”和“调账后产生的新税款”
+  and tzlx_dm in ('1', '4') 
+   --排除自然人欠税，登记序号开头不为2。
+  and djxh not like '2%' 
+  -- 判定欠税额
+  and yzclrq is null 
+  and ybtse > 1
+) 
+
+select  
+t.djxh
+,'税款征收' ywym
+,'纳税人欠税额' zbm
+,sum( case when to_date(t.jkqx)< to_date(now())  then t.ybtse else 0  end ) dlz
+,'元' dldw
+,cast(now() as string)  tjrq
+,cast(t.yzfsrq as string)  zdysj
+,'应征发生日期' zdysjmc
+ from  qs t
+  where 1=1   and  t.jccbbz='N'
+ group by t.djxh,t.yzfsrq
+ having sum( case when to_date(t.jkqx)< to_date(now())  then t.ybtse else 0  end ) >0
+ 
+union all
+
+select  
+t.djxh
+,'税款征收' ywym
+,'纳税人欠税额_稽查查补欠税' zbm
+,sum( case when date_add(to_date(t.yzgsrq),15) < to_date(now())  then t.ybtse else 0 end ) dlz
+,'元' dldw
+,cast(now() as string)  tjrq
+,cast(t.yzfsrq as string)  zdysj
+,'应征发生日期' zdysjmc
+ from  qs t
+  where 1=1  and t.jccbbz='Y' 
+  group by t.djxh,t.yzfsrq
+  having sum( case when date_add(to_date(t.yzgsrq),15) < to_date(now())  then t.ybtse else 0 end )>0",
+10,纳税人新欠税额,统计时点数，查询“应征归属日期”为当前年度的欠税额为新欠税额。,纳税人已发生欠税，取“应征归属日期”为当前年度1月1日至查询日期的“应补退税额”合计。,全国新增欠税情况统计分析,"with qs as 
+( 
+select  
+ djxh,
+ ybtse,
+ yzfsrq,
+ jkqx, 
+  -- “应征归属日期”的界定规则     
+   greatest( to_date(yzgsrq),date_add(to_date(jkqx),1) ) as yzgsrq,   
+  --稽查欠税的判断  
+ case when sksx_dm in ('0205', '0401', '0402', '0111') or (cbsx_dm = '1' and sksx_dm in ('0501', '0502','0503','0504')) 
+     THEN   'Y' else 'N' end  jccbbz
+  from  hx_zs.zs_yjsf 
+where 
+  --出口退税退运补税、其他出口退税追缴税款、呆账
+  sksx_dm not in ('0109', '0406','0103')  
+  --不包括“一元以下税（费）款处理”
+  and skcllx_dm <> '6'      
+  --征收项目为“税收收入”。   
+  and zsxm_dm like '101%'  
+  -- “未被调账的税款”和“调账后产生的新税款”
+  and tzlx_dm in ('1', '4') 
+   --排除自然人欠税，登记序号开头不为2。
+  and djxh not like '2%' 
+  -- 判定欠税额
+  and yzclrq is null 
+  and ybtse > 1
+) 
+
+select  
+t.djxh
+,'税款征收' ywym
+,'纳税人新欠税额' zbm
+,sum( case when t.jccbbz='N' and to_date(t.jkqx) < to_date(now())  then t.ybtse 
+           when t.jccbbz='Y' and date_add(to_date(t.yzgsrq),15) < to_date(now())  then t.ybtse else 0 end) dlz
+,'元' dldw
+,cast(now() as string)  tjrq
+,cast(t.yzfsrq as string)  zdysj
+,'应征发生日期' zdysjmc
+ from  qs t
+  where 1=1  and  t.yzgsrq>= to_date(trunc(now(),'yy'))
+ group by t.djxh,t.yzfsrq
+ having sum( case when t.jccbbz='N' and to_date(t.jkqx) < to_date(now())  then t.ybtse 
+           when t.jccbbz='Y' and date_add(to_date(t.yzgsrq),15) < to_date(now())  then t.ybtse else 0 end)>0",
+11,纳税人陈欠税额,统计时点数，查询“应征归属日期”为以前年度的欠税额为陈欠税额。,纳税人已发生欠税，取“应征归属日期”小于当前年度1月1日的“应补退税额”合计。,全国陈欠税额情况统计分析,"
+with qs as 
+( 
+    select  
+ djxh,
+ ybtse,
+ yzfsrq,
+ jkqx,
+  -- （7）“应征归属日期”的界定规则     
+   greatest( to_date(yzgsrq),date_add(to_date(jkqx),1) ) as yzgsrq,   
+  --（10）稽查欠税的判断  
+ case when sksx_dm in ('0205', '0401', '0402', '0111') or (cbsx_dm = '1' and sksx_dm in ('0501', '0502','0503','0504')) 
+     THEN   'Y' else 'N' end  jccbbz
+  from  hx_zs.zs_yjsf 
+where 
+  --(1)出口退税退运补税、其他出口退税追缴税款、呆账
+  sksx_dm not in ('0109', '0406','0103')  
+  --（2）不包括“一元以下税（费）款处理”
+  and skcllx_dm <> '6'      
+  --（3）应缴税款状态不包括“关停企业欠税”和“空壳企业欠税”。  and yjskzt_dm not in ('15', '16')  
+  --（4）征收项目为“税收收入”。   
+  and zsxm_dm like '101%'  
+  --（8） “未被调账的税款”和“调账后产生的新税款”
+  and tzlx_dm in ('1', '4') 
+   --（9）排除自然人欠税，登记序号开头不为2。
+  and djxh not like '2%' 
+  -- （6）判定欠税额
+  and yzclrq is null 
+  and ybtse > 1
+) 
+
+select  
+t.djxh
+,'税款征收' ywym
+,'纳税人陈欠税额' zbm
+,sum( case when t.jccbbz='N' and to_date(t.jkqx) < to_date(now())  then t.ybtse 
+           when t.jccbbz='Y' and date_add(to_date(t.yzgsrq),15) < to_date(now())  then t.ybtse else 0 end) dlz
+,'元' dldw
+,cast(now() as string)  tjrq
+,cast(t.yzfsrq as string)  zdysj
+,'应征发生日期' zdysjmc
+ from  qs t
+  where 1=1  and  t.yzgsrq<to_date(trunc(now(),'yy'))
+ group by t.djxh,t.yzfsrq
+ having sum( case when t.jccbbz='N' and to_date(t.jkqx) < to_date(now())  then t.ybtse 
+           when t.jccbbz='Y' and date_add(to_date(t.yzgsrq),15) < to_date(now())  then t.ybtse else 0 end) >0
+ ",
+12,纳税人清理陈欠税额,统计时点数，查询“应征归属日期”为以前年度，纳税人已缴纳的欠税额。,纳税人已发生欠税，取“应征归属日期”小于当前年度1月1日，且“应征处理日期”（yzclrq）不为空的应补退税额。,全国清理陈欠税额情况统计分析,"with qs as 
+( 
+    select  
+ djxh,
+ ybtse,
+ yzfsrq,
+ jkqx,
+  -- （7）“应征归属日期”的界定规则     
+   greatest( to_date(yzgsrq),date_add(jkqx,1) ) as yzgsrq,   
+  --（10）稽查欠税的判断  
+ case when sksx_dm in ('0205', '0401', '0402', '0111') or (cbsx_dm = '1' and sksx_dm in ('0501', '0502','0503','0504')) 
+     THEN   'Y' ELSE 'N'  end  jccbbz
+  from  hx_zs.zs_yjsf 
+where 
+  --(1)出口退税退运补税、其他出口退税追缴税款、呆账
+  sksx_dm not in ('0109', '0406','0103')  
+  --（2）不包括“一元以下税（费）款处理”
+  and skcllx_dm <> '6'      
+  --（3）应缴税款状态不包括“关停企业欠税”和“空壳企业欠税”。  and yjskzt_dm not in ('15', '16')  
+  --（4）征收项目为“税收收入”。   
+  and zsxm_dm like '101%'  
+  --（8） “未被调账的税款”和“调账后产生的新税款”
+  and tzlx_dm in ('1', '4') 
+   --（9）排除自然人欠税，登记序号开头不为2。
+  and djxh not like '2%' 
+  -- （6）判定欠税额
+  and yzclrq is not null 
+  and ybtse > 1
+  and year(jkqx) between 1401 and 9998
+) 
+
+select  
+t.djxh
+,'税款征收' ywym
+,'纳税人清理陈欠税额' zbm
+,sum( case when t.jccbbz='N' and to_date(t.jkqx) < to_date(now())  then t.ybtse 
+           when t.jccbbz='Y' and date_add(to_date(t.yzgsrq),15) < to_date(now())  then t.ybtse else 0 end) dlz
+,'元' dldw
+,cast(now() as string)  tjrq
+,cast(t.yzfsrq as string)  zdysj
+,'应征发生日期' zdysjmc
+ from  qs t
+  where 1=1  and  t.yzgsrq<to_date(trunc(now(),'yy'))
+ group by t.djxh,t.yzfsrq
+ having sum( case when t.jccbbz='N' and to_date(t.jkqx) < to_date(now())  then t.ybtse 
+           when t.jccbbz='Y' and date_add(to_date(t.yzgsrq),15) < to_date(now())  then t.ybtse else 0 end) >0",
+13,增值税期末留抵退税额,统计时期数，取“退还日期”在统计期间内，实际退还给纳税人的增值税期末留抵税额。,数据来源收入退还书（zs_srths），调账类型为1、2、3、4，预算科目为101010136增值税留抵退税的，取“退还日期”（thrq_1）在统计期间内的税额合计。,统计指定时间里，实际退还给纳税人的增值税期末留抵税额。,"select djxh,'增值税期末留抵退税额'zbmc,cast(sum(se) as string)dlz,'元'dldw,substring(thrq_1,1,10) zdysj,'退还日期'zdysjmc from hx_zs.zs_srths ths
+where tzlx_dm in ('1','2','3','4')  and yskm_dm='101010136'
+and thrq_1>=years_add(trunc(now(),'year'),-4) and thrq_1<now()
+group by djxh,substring(thrq_1,1,10)
+",
+14,出口退税额,统计时期数，取“退还日期”（thrq_1）在统计期内的《收入退还书》中预算科目为“出口退税”的税额。,"查询收入退还书（zs_srths）限制退还日期，调账类型代码为1、2、3、4，预算科目为101010301、1010203%出口消费品退消费税、出口业务退增值税 ,取税额合计",分析出口退税企业出口退税额。,"select djxh,'出口退税额'zbmc,cast(sum(se) as string)dlz,'元'dldw,substring(thrq_1,1,10) zdysj,'退还日期'zdysjmc 
+from hx_zs.zs_srths ths
+where tzlx_dm in ('1','2','3','4')  and yskm_dm rlike '101010301|^1010203' and thrq_1>=years_add(trunc(now(),'year'),-4) and thrq_1<now()
+group by djxh,substring(thrq_1,1,10)",
+15,减免税额,统计时期数，取税款所属期在统计期内，统计纳税人享受的税收优惠税额。将核心征管中“征前减免”、“折算减免”、“退库减免”3个数据来源，进行合并统计。,"数据范围：征前减免（sb_zqjm）、减免优惠折算表（SB_JMYHZSB）、收入退还书（zs_srths 且ttsjlx_dm = '02' 减免退税（费）），上述三表调账类型代码为1,4，取减免税额（jmse 或 se）合计",,"
+select djxh,'减免税额'zbmc,cast(sum(sehj) as string)dlz,'元'dldw,zdysj,zdysjmc from (
+select djxh,sum(se)sehj,'税款所属期'zdysjmc,substring(skssqq,1,10) zdysj from hx_sb.sb_zqjm where tzlx_dm in ('1','4')  and skssqq>=years_add(trunc(now(),'year'),-4) and skssqz<now() group by djxh,substring(skssqq,1,10)
+union all
+select djxh,sum(jmse)sehj,'税款所属期'zdysjmc,substring(skssqq,1,10) zdysj from hx_sb.SB_JMYHZSB where tzlx_dm in ('1','4')  and skssqq>=years_add(trunc(now(),'year'),-4) and skssqz<now() group by djxh,substring(skssqq,1,10)
+union all
+select djxh,sum(se)sehj,'税款所属期'zdysjmc,substring(skssqq,1,10) zdysj from hx_zs.zs_srths where tzlx_dm in ('1','4') and ttsjlx_dm = '02' and skssqq>=years_add(trunc(now(),'year'),-4) and skssqz<now() group by djxh,substring(skssqq,1,10)
+)as a  group by djxh,zdysj,zdysjmc
+",
+16,增值税申报销售额,"统计时期数，取税款所属期在统计日期内，纳税人申报增值税销售额，其中《增值税纳税申报表（一般纳税人适用）》申报表“一般项目”和“即征即退项目”中的（一）按适用税率计税销售额、（二）按简易办法计税销售额、（三）免、抵、退办法出口销售额、（四）免税销售额四项的本期数之和，为增值税销售收入。
+《增值税纳税申报表（小规模纳税人适用）》申报表中的（一）应征增值税不含税 销售额（3%征收率）、（二）应征增值税不含税销售额（5%征收率）、（三）销售使用过的固定资产不含税销售额、（四）免税销售额、（五）出口免税销售额，五项的本期数之和，为增值税销售收入。","取数范围：增值税一般纳税人申报明细表（sb_zzs_ybnsr）、增值税小规模纳税人申报明细表（sb_zzs_xgm）。
+一般纳税人申报表：一般纳税人申报表：二维表列序号（ewblxh）取一般项目_本月数和即征即退项目_本月数（1，3），销售额了取按适用税率计税销售额（ASYSLJSXSE）+按简易办法计税销售额（AJYBFJSXSE）+免、抵、退办法出口销售额（MDTBFCKXSE）+（免税销售额）4项的合计。
+小规模纳税人申报表：二维表列序号为1,2（本月数），应征增值税不含税销售额（yzzzsbhsxse）+销售使用过的应税固定资产不含税销售额（XSSYGDYSGDZCBHSXSE）+免税销售额（msxse）+出口免税销售额（CKMSXSE）+销售、出租不动产不含税销售额。（xsczbdcbhsxse），五项的合计。
+取数条件：增值税一般纳税人申报主表（sb_zzs_ybnsr）和增值税小规模纳税人申报表（sb_zzs_xgm），使用SBUUID字段关联申报表（sb_sbb），更正类型为1,4,5（1 新产生申报表、4 增量模式下更正后新产生的申报表、5 更正后新产生的申报表（全量模式）），作废标志为N或空，按登记序号分组，税款所属期在统计时段内销售额合计。",统计增值税申报销售额。,"
+select djxh,'增值税申报销售额'zbmc,cast(sum(dlz) as string)dlz,'元'dldw,skssqq zdysj ,'税款所属期'zdysjmc from (
+select djxh,sum(nvl(ASYSLJSXSE,0)+nvl(AJYBFJSXSE,0)+nvl(MDTBFCKXSE,0)+nvl(msxse,0)) dlz,substring(skssqq,1,10)skssqq from 
+hx_sb.sb_sbb sb join 
+hx_sb.sb_zzs_ybnsr yb on sb.sbuuid = yb.sbuuid 
+where ewblxh in ('1','3') and sb. gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4)and skssqz<now()
+group by djxh,substring(skssqq,1,10)
+union all
+select djxh,sum(nvl(yzzzsbhsxse,0)+nvl(XSSYGDYSGDZCBHSXSE,0)+nvl(msxse,0)+nvl(CKMSXSE,0)+nvl(xsczbdcbhsxse,0))dlz,substring(skssqq,1,10)skssqq from
+hx_sb.sb_sbb sb join 
+hx_sb.sb_zzs_xgm xgm on sb.sbuuid = xgm.sbuuid 
+where ewblxh in ('1','2') and sb. gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4)and skssqz<now()
+group by djxh,substring(skssqq,1,10)
+) as a 
+group by djxh,skssqq
+",
+17,一般纳税人期末留抵税额,统计时期数，取税款所属期在统计期内，《增值税纳税申报表（一般纳税人适用）》申报表“一般项目”和“即征即退项目”中的“期末留抵税额”。,"数据范围：增值税一般纳税人申报主表（sb_zzs_ybnsr）使用SBUUID字段关联申报表（sb_sbb），二维表列序号（ewblxh）取一般项目_本月数和即征即退项目_本月数（1，3），更正类型为1,4,5（1 新产生申报表、4 增量模式下更正后新产生的申报表、5 更正后新产生的申报表（全量模式）），作废标志为N或空，数据字段为“期末留抵税额”（qmldse）",统计截止时间点，增值税一般纳税人期末留抵税额合计。,"
+select djxh,'一般纳税人期末留抵税额'zbmc,cast(sum(dlz) as string)dlz,'元'dldw,skssqq zdysj,'税款所属期'zdysjmc from (
+select djxh,sum(nvl(qmldse,0)) dlz,substring(skssqq,1,10)skssqq from 
+hx_sb.sb_sbb sb join 
+hx_sb.sb_zzs_ybnsr yb on sb.sbuuid = yb.sbuuid 
+where ewblxh in ('1','3') and sb. gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4) and  skssqz<now()
+group by djxh,substring(skssqq,1,10)
+
+) as a 
+group by djxh,skssqq
+",
+18,营业收入（企税申报）,统计时期数，查询统计期内企业的营业收入。其中查询月（季）度营业收入，取企业所得税月(季)度申报表数据；查询全年营业收入，取企业所得税年度申报表数据。,"（1）当查询月（季）度营业收入时：先取申报表(HX_SB.SB_SBB)，限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联(居民企业（查账征收）企业所得税月（季）度申报2018版(HX_SB.SB_SDS_JMCZ_18YJD）,取YYSR_LJ(营业收入累计)；关联居民企业（核定征收）企业所得税月（季）度及年度纳税申报（2018版本）（HX_SB.SB_SDS_JMHD_18YJND），取SRZE_LJ（收入总额累计）。
+（2）当查询年度营业收入时：先取申报表(HX_SB.SB_SBB),限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联中华人民共和国企业所得税年度纳税申报表(HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB)，取YYSR（营业收入）；关联居民企业（核定征收）企业所得税月（季）度及年度纳税申报（2018版本）（HX_SB.SB_SDS_JMHD_18YJND），取RZE_LJ（收入总额累计）。",分时段分地区分行业等维度统计企业申报的营业收入金额。,"
+with a as (
+select djxh,'营业收入（企税申报）'zbmc,cast(YYSR as string) dlz,'元'dldw,'税款所属期'zdysjmc,skssqq zdysj from(
+select sb.sbuuid,djxh,YYSR,sb.skssqq,sb.skssqz,sb.lrrq,row_number()over(partition by djxh,year(skssqq) order by sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4) 
+)as a where xh = 1
+)
+
+select djxh,'营业收入（企税申报）'zbmc,cast(YYSR_LJ as string) dlz,'元'dldw,'税款所属期'zdysjmc,skssqq zdysj from(
+select sb.sbuuid,djxh,YYSR_LJ,sb.skssqq,sb.skssqz,sb.lrrq,row_number()over(partition by djxh,year(skssqq) order by sb.skssqq desc,sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMCZ_18YJD mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4) 
+)as b where xh = 1
+and not exists(select 1 from a where a.djxh = b.djxh and year(a.zdysj)=year(b.skssqq))
+
+union all
+select * from a
+union all
+select djxh,'营业收入（企税申报）'zbmc,cast(SRZE_LJ as string) dlz,'元'dldw,'税款所属期'zdysjmc,skssqz zdysj  from(
+select sb.sbuuid,djxh,SRZE_LJ,sb.skssqq,sb.skssqz,yjdndsbbj,row_number()over(partition by djxh,year(skssqz) order by sb.skssqz desc, yjdndsbbj desc,sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMHD_18YJND mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4) 
+)as a where xh = 1 ",
+19,营业成本（企税申报）,统计时期数，查询统计期内企业的营业成本。其中查询月（季）度营业成本，取企业所得税月(季)度申报表数据；查询全年营业成本，取企业所得税年度申报表数据。,"（1）当查询月（季）度营业成本时：先取申报表(HX_SB.SB_SBB)，限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联(居民企业（查账征收）企业所得税月（季）度申报2018版(HX_SB.SB_SDS_JMCZ_18YJD）,取YYCB_LJ(营业成本累计)。
+（2）当查询年度营业成本时：先取申报表(HX_SB.SB_SBB),限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联中华人民共和国企业所得税年度纳税申报表(HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB)，取YYCB（营业成本）。",分时段分地区分行业等维度统计企业申报的营业成本金额。,"with a as (
+select djxh,'营业成本（企税申报）'zbmc,cast(YYCB as string) dlz,'元'dldw,skssqq zdysj,'税款所属期'zdysjmc from(
+select sb.sbuuid,djxh,YYCB,sb.skssqq,sb.skssqz,sb.lrrq,row_number()over(partition by djxh,year(sb.skssqq) order by sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4) 
+)as a where xh = 1 
+)
+
+select djxh,'营业成本（企税申报）'zbmc,cast(YYCB_LJ as string) dlz,'元'dldw,skssqq zdysj,'税款所属期'zdysjmc from(
+select sb.sbuuid,djxh,YYCB_LJ,sb.skssqq,sb.skssqz,sb.lrrq,row_number()over(partition by djxh,year(sb.skssqq) order by sb.skssqq desc,sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMCZ_18YJD mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4) 
+)as b where xh = 1
+and not exists(select 1 from a where a.djxh = b.djxh and year(a.zdysj)=year(b.skssqq))
+union all
+select * from a",
+20,销售费用（企税申报）,统计时期数，取税款所属期处于统计期内的企业所得税年度申报表的销售费用,"查询年度数据，先取申报表(HX_SB.SB_SBB),限制税款所属期起大于等于统计期起，税款所属期止小于等于统计期止，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联中华人民共和国企业所得税年度纳税申报表(HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB)，取XSFY（销售费用）。",分时段分地区分行业等维度统计企业申报的销售费用金额；分析企业统计时期内销售费用波动情况。,"select djxh,'销售费用（企税申报）'zbmc,cast(XSFY as string) dlz,'元'dldw,skssqq zdysj,'税款所属期'zdysjmc from(
+select sb.sbuuid,djxh,XSFY,sb.skssqq,sb.skssqz,sb.lrrq,row_number()over(partition by djxh,year(sb.skssqq) order by sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4)  and sb.skssqq<now()
+)as a where xh = 1 ",
+21,管理费用（企税申报）,统计时期数，取税款所属期处于统计期内的企业所得税年度申报表的管理费用。,"查询年度数据，先取申报表(HX_SB.SB_SBB),限制税款所属期起大于等于统计期起，税款所属期止小于等于统计期止，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联中华人民共和国企业所得税年度纳税申报表(HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB)，取GLFY（管理费用）。",分时段分地区分行业等维度统计企业申报的管理费用金额；分析企业统计时期内管理费用波动情况。,"select djxh,'管理费用（企税申报）'zbmc,cast(GLFY as string)dlz,'元'dldw,skssqq zdysj,'税款所属期'zdysjmc from(
+select sb.sbuuid,djxh,GLFY,sb.skssqq,sb.skssqz,sb.lrrq,row_number()over(partition by djxh,year(sb.skssqq) order by sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4)  and sb.skssqq<now()
+)as a where xh = 1 
+",
+22,财务费用（企税申报）,统计时期数，取税款所属期处于统计期内的企业所得税年度申报表的财务费用。,"查询年度数据，先取申报表(HX_SB.SB_SBB),限制税款所属期起大于等于统计期起，税款所属期止小于等于统计期止，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联中华人民共和国企业所得税年度纳税申报表(HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB)，取CWFY（财务费用）。",分时段分地区分行业等维度统计企业申报的财务费用金额；分析企业统计时期内财务费用波动情况。,"select djxh,'财务费用（企税申报）'zbmc,cast(CWFY as string) dlz,'元'dldw,skssqq zdysj,'税款所属期'zdysjmc from(
+select sb.sbuuid,djxh,CWFY,sb.skssqq,sb.skssqz,sb.lrrq,row_number()over(partition by djxh,year(sb.skssqq) order by sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4)  and sb.skssqq<now()
+)as a where xh = 1 ",
+23,营业利润（企税申报）,统计时期数，查询税款所属期处于统计期内企业的营业利润。,"查询营业利润，先取申报表(HX_SB.SB_SBB),限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联中华人民共和国企业所得税年度纳税申报表(HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB)，取YYLR（营业利润）。",分时段分地区分行业等维度统计企业申报的营业利润金额。,"select djxh,'营业利润（企税申报）'zbmc,cast(YYLR as string) dlz,'元'dldw,skssqq zdysj,'税款所属期'zdysjmc from(
+select sb.sbuuid,djxh,YYLR,sb.skssqq,sb.skssqz,sb.lrrq,row_number()over(partition by djxh,year(sb.skssqq)  order by sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4)  and sb.skssqq<now()
+)as a where xh = 1",
+24,利润总额（企税申报）,统计时期数，查询统计期内企业利润总额。其中查询月（季）度利润总额，取企业所得税月(季)度申报表数据；查询全年利润总额，取企业所得税年度申报表数据。,"（1）当查询月（季）度利润总额时：先取申报表(HX_SB.SB_SBB)，限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联(居民企业（查账征收）企业所得税月（季）度申报2018版(HX_SB.SB_SDS_JMCZ_18YJD）,取LRZE_LJ(利润总额累计)。
+（2）当查询年度利润总额时：先取申报表(HX_SB.SB_SBB),限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联中华人民共和国企业所得税年度纳税申报表(HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB)，取LRZE（利润总额）。",分时段分地区分行业等维度统计企业申报的利润总额金额。,"with a as(
+select djxh,'利润总额（企税申报）'zbmc,cast(LRZE as string) dlz,'元'dldw,skssqq zdysj,'税款所属期'zdysjmc from(
+select sb.sbuuid,djxh,LRZE,sb.skssqq,sb.skssqz,sb.lrrq,row_number()over(partition by djxh,year(sb.skssqq) order by sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4)  and sb.skssqq<now()
+)as a where xh = 1
+)
+
+select djxh,'利润总额（企税申报）'zbmc,cast(LRZE_LJ as string) dlz,'元'dldw,skssqq zdysj,'税款所属期'zdysjmc from(
+select sb.sbuuid,djxh,LRZE_LJ,sb.skssqq,sb.skssqz,sb.lrrq,row_number()over(partition by djxh,year(sb.skssqq) order by sb.skssqq desc,sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMCZ_18YJD mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4)  and sb.skssqq<now()
+)as b where xh = 1
+and not exists(select 1 from a where a.djxh = b.djxh and year(a.zdysj)=year(b.skssqq))
+union all
+select * from a",
+25,应纳所得税额（企税申报）,统计时期数，查询统计期内企业应纳所得税额。其中查询月（季）度应纳所得税额，取企业所得税月(季)度申报表数据；查询全年应纳所得税额，取企业所得税年度申报表数据。,"（1）当查询月（季）度应纳所得税额时：先取申报表(HX_SB.SB_SBB)，限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联(居民企业（查账征收）企业所得税月（季）度申报2018版(HX_SB.SB_SDS_JMCZ_18YJD）,取YNSDSE_LJ(应纳所得税额累计)；关联居民企业（核定征收）企业所得税月（季）度及年度纳税申报（2018版本）（HX_SB.SB_SDS_JMHD_18YJND），取YNSDSE_LJ（应纳所得税额累计）。
+（2）当查询年度应纳所得税额时：先取申报表(HX_SB.SB_SBB),限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联中华人民共和国企业所得税年度纳税申报表(HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB)，取YNSDSE（应纳所得税额）；关联居民企业（核定征收）企业所得税月（季）度及年度纳税申报（2018版本）（HX_SB.SB_SDS_JMHD_18YJND），取YNSDSE_LJ（应纳所得税额累计）。",分时段分地区分行业等维度统计企业申报的应纳所得税额金额。,"with a as (
+select djxh,'应纳所得税额（企税申报）'zbmc,cast(YNSDSE as string) dlz,'元'dldw,skssqq zdysj,'税款所属期'zdysjmc from(
+select sb.sbuuid,djxh,YNSDSE,sb.skssqq,sb.skssqz,sb.lrrq,row_number()over(partition by djxh,year(sb.skssqq) order by sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMCZ_14ND_QYSDSNDNSSBZB mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4)  and sb.skssqq<now()
+)as a where xh = 1
+)
+
+select djxh,'应纳所得税额（企税申报）'zbmc,cast(YNSDSE_LJ as string) dlz,'元'dldw,skssqq zdysj,'税款所属期'zdysjmc from(
+select sb.sbuuid,djxh,YNSDSE_LJ,sb.skssqq,sb.skssqz,sb.lrrq,row_number()over(partition by djxh,year(sb.skssqq) order by sb.skssqq desc,sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMCZ_18YJD mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4)  and sb.skssqq<now()
+)as b where xh = 1
+and not exists(select 1 from a where a.djxh = b.djxh and year(a.zdysj)=year(b.skssqq))
+union all
+select * from a
+union all
+select djxh,'应纳所得税额（企税申报）'zbmc,cast(YNSDSE_LJ as string) dlz,'元'dldw,skssqq zdysj,'税款所属期'zdysjmc  from(
+select sb.sbuuid,djxh,YNSDSE_LJ,sb.skssqq,sb.skssqz,row_number()over(partition by djxh,year(sb.skssqq) order by sb.skssqz desc, yjdndsbbj desc,sb.lrrq desc) xh
+from hx_sb.sb_sbb sb  join  HX_SB.SB_SDS_JMHD_18YJND mx on sb.sbuuid = mx.sbuuid 
+where  sb.gzlx_dm_1 in ('1','5') and nvl(sb.zfbz_1,'N')= 'N' and sb.skssqq>=years_add(trunc(now(),'year'),-4)  and sb.skssqq<now()
+)as a where xh = 1 ",
+26,研发费用加计扣除金额（企税申报）,统计时期数，查询统计期内企业的研发费用加计扣除金额。其中查询月（季）度营业成本，取企业所得税月(季)度申报表数据；查询全年营业成本，取企业所得税年度申报表数据。,"（1）当查询月（季）度研发费用加计扣除金额时：先取申报表(HX_SB.SB_SBB)，限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联居民企业（查账征收）企业所得税月（季）度申报（2021）主表减免信息表(HX_SB.SB_SDS_JMCZ_21YJD_ZBJMXX)，取YHSWSX（优惠税务事项）为JJKC开头（需排除JJKC00051(安置残疾人员所支付的工资加计扣除)），取YHJMJE（优惠减免金额）合计值。
+（2）当查询年度研发费用加计扣除金额时：先取申报表(HX_SB.SB_SBB)，限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联研发费用加计扣除优惠明细表(HX_SB.SB_SDS_JMCZ_17ND_YFFYJJKCB)，限制EWBHGJZ（二维表行关键字）为“BNYFJJKCJE”（“本年研发费用加计扣除总额”），取YFHDFYJE（研发活动费用金额）。
+（3）优先查询年报数据，如果年报数据不存在，则查询查询年度的最大属期月季度申报数据。
+（4）查询属期为近5年数据。",分时段分地区分行业等维度统计企业申报的研发费用加计扣除金额。,"with ndsb as(--年度
+select sb.*,yh2.YFHDFYJE je from (
+               select row_number()over(partition by sb.djxh,substr(sb.skssqq,1,4) order by sb.lrrq desc) rn,sb.sbuuid,sb.djxh,
+                      substr(sb.skssqq,1,4) nd
+                   from hx_sb.sb_sbb sb 
+                  where nvl(sb.zfbz_1,'N')='N' 
+                    and gzlx_dm_1 in('1','4','5')
+                    and substr(sb.skssqq,6,5)='01-01'
+                    and substr(sb.skssqz,6,5)='12-31'
+     and substr(sb.skssqq,1,4)>=cast(year(now())-5 as string)
+                    and sb.yzpzzl_dm in(    
+                                        'BDA0610073','BDA0611038','BDA0610688','BDA0611039','BDA0611160','BDA0610056',
+          'BDA0610570','BDA0610039','BDA0610778','BDA0611160','BDA0610056','BDA0610570',
+          'BDA0610039','BDA0610779','BDA0610994','BDA0611159'
+          )
+    )sb
+ inner join HX_SB.SB_SDS_JMCZ_17ND_YFFYJJKCB yh2 on yh2.sbuuid=sb.sbuuid and yh2.EWBHGJZ='BNYFJJKCJE'
+       where sb.rn=1)
+,yjdsb as(--月季度
+         select sb.*,yh.je from (
+               select row_number()over(partition by sb.djxh,substr(sb.skssqq,1,4) order by sb.lrrq desc) rn,sb.sbuuid,sb.djxh,
+                      substr(sb.skssqq,1,4) nd
+                   from hx_sb.sb_sbb sb 
+                  where nvl(sb.zfbz_1,'N')='N' 
+                    and gzlx_dm_1 in('1','4','5')
+                    and sb.yzpzzl_dm in('BDA0610040','BDA0610756','BDA0610764','BDA0610779','BDA0611033','BDA0611038','BDA0611159')
+     and substr(sb.skssqq,1,4)>=cast(year(now())-5 as string)
+     and not exists (select 1 from ndsb b where b.djxh=sb.djxh and b.nd=substr(sb.skssqq,1,4))
+              ) sb
+    inner join (
+               select jm1.sbuuid,sum(nvl(jm1.yhjmje,0)) je from HX_SB.SB_SDS_JMCZ_21YJD_ZBJMXX jm1 where jm1.yhswsx rlike'^JJKC' and jm1.yhswsx<>'JJKC00051'
+      group by 1
+               union all
+               select jm2.sbuuid,nvl(jm2.xcpxgyxjsyffyjjkc_lj,0)+nvl(jm2.kjxzxqykfxjsyjkffy_lj,0)+nvl(jm2.qywhdcxxcpjxcysjhdfsdxgfy_lj,0) je  from hx_sb.sb_sds_jmcz_18yjd_mjsrjjkc jm2
+     -- union all
+      --select jm3.sbuuid,nvl(jm3.XCPXGYXJSYFFYJJKC_BQ,0) yhjmje from hx_sb.SB_SDS_JMCZ_YJD_JMYNSSDEB jm3
+               ) yh on sb.sbuuid=yh.sbuuid
+   where sb.rn=1 
+   )
+select nb.djxh,'研发费用加计扣除金额（企税申报）'zbmc,cast(nb.je as string) dlz,'元' dldw,cast(nb.nd as string) zdysj,'申报年度'zdysjmc  from ndsb nb 
+union
+select yjd.djxh,'研发费用加计扣除金额（企税申报）'zbmc,cast(yjd.je as string) dlz,'元' dldw,cast(yjd.nd as string) zdysj,'申报年度'zdysjmc from yjdsb yjd;       
+",
+27,开发新技术、新产品、新工艺发生的研究开发费用加计扣除（企税申报）,统计时期数，查询统计期内企业的开发新技术、新产品、新工艺发生的研究开发费用加计扣除金额。其中查询月（季）度数据，取企业所得税月(季)度申报表数据；查询全年数据，取企业所得税年度申报表数据。,"（1）当查询月（季）度开发新技术、新产品、新工艺发生的研究开发费用加计扣除金额时：先取申报表(HX_SB.SB_SBB)，限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联居民企业（查账征收）企业所得税月（季）度申报（2021）主表减免信息表(HX_SB.SB_SDS_JMCZ_21YJD_ZBJMXX)，取YHSWSX（优惠税务事项）为JJKC011、JJKC012、JJKC013、JJKC014、JJKC015、JJKC00014、JJKC00015，取YHJMJE（优惠减免金额）合计值。
+（2）当查询年度开发新技术、新产品、新工艺发生的研究开发费用加计扣除金额时：先取申报表(HX_SB.SB_SBB)，限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联。若年度<2024年，关联免税、减计收入及加计扣除优惠明细表(hx_sb.sb_sds_jmcz_17nd_mjjjkcyhb),取YJKFFY(开发新技术、新产品、新工艺发生的研究开发费用加计扣除)；若年度≥2024年，关联居民企业（查账征收）企业所得税年度申报（2024）主表减免信息表（HX_SB.SB_SDS_JMCZ_24ND_ZBJMXX），，限制SDSYHSWSX（所得税优惠税务事项）为JJKC011、JJKC012、JJKC013、JJKC014、JJKC015、JJKC00014、JJKC00015，取YHJMJE（优惠减免金额）合计值。
+补充：若查询科技型中小企业开发新技术、新产品、新工艺发生的研究开发费用加计扣除金额、企业为获得创新性、创意性、突破性的产品进行创意设计活动而发生的相关费用加计扣除金额，只需替换上述YHSWSX（优惠税务事项），SDSYHSWSX（所得税优惠税务事项）对应的代码即可。
+（3）优先查询年报数据，如果年报数据不存在，则查询查询年度的最大属期月季度申报数据。
+（4）查询属期为近5年数据。",分时段分地区分行业等维度统计企业申报的开发新技术、新产品、新工艺发生的研究开发费用加计扣除金额。,"with ndsb as(
+select sb.*,yh.je from (--年度
+                         select row_number()over(partition by sb.djxh,substr(sb.skssqq,1,4) order by sb.lrrq desc) rn,sb.sbuuid,sb.djxh,
+                                substr(sb.skssqq,1,4) nd
+                             from hx_sb.sb_sbb sb 
+                            where nvl(sb.zfbz_1,'N')='N' 
+                              and gzlx_dm_1 in('1','4','5')
+                              and substr(sb.skssqq,6,5)='01-01'
+                              and substr(sb.skssqz,6,5)='12-31'
+                              and substr(sb.skssqq,1,4)>=cast(year(now())-5 as string)
+                              and sb.yzpzzl_dm in(    
+                                                  'BDA0610073','BDA0611038','BDA0610688','BDA0611039','BDA0611160','BDA0610056',
+                                                  'BDA0610570','BDA0610039','BDA0610778','BDA0611160','BDA0610056','BDA0610570',
+                                                  'BDA0610039','BDA0610779','BDA0610994','BDA0611159'
+                                                 )
+                       )sb
+  inner join (
+             SELECT yh1.sbuuid,sum(nvl(yh1.yhjmje,0)) je from HX_SB.SB_SDS_JMCZ_24ND_ZBJMXX yh1 
+                 where yh1.SDSYHSWSX in('JJKC011','JJKC012','JJKC013','JJKC014','JJKC015','JJKC00014','JJKC00015')
+                 group by 1
+                  union all
+                SELECT yh2.sbuuid,nvl(yh2.yjkffy,0)+nvl(yh2.kjxzxqyyff,0) je FROM HX_SB.sb_sds_jmcz_17nd_mjjjkcyhb yh2
+                 -- union all
+               -- select yh3.sbuuid,yh3.yjkffy je from hx_sb.SB_SDS_JMCZ_14ND_MJSRJJKCYHMX yh3
+             ) yh on sb.sbuuid=yh.sbuuid
+       where sb.rn=1),
+yjdsb as(--月季度
+        select sb.*,yh.je from (
+               select row_number()over(partition by sb.djxh,substr(sb.skssqq,1,4) order by sb.lrrq desc) rn,sb.sbuuid,sb.djxh,
+                      substr(sb.skssqq,1,4) nd
+                   from hx_sb.sb_sbb sb 
+                  where nvl(sb.zfbz_1,'N')='N' 
+                    and gzlx_dm_1 in('1','4','5')
+                    and sb.yzpzzl_dm in('BDA0610040','BDA0610756','BDA0610764','BDA0610779','BDA0611033','BDA0611038','BDA0611159')
+                    and substr(sb.skssqq,1,4)>=cast(year(now())-5 as string)
+                    and not exists(select 1 from ndsb nb where nb.djxh=sb.djxh and nb.nd=substr(sb.skssqq,1,4))
+              ) sb
+    inner join (
+               select jm1.sbuuid,SUM(nvl(jm1.yhjmje,0)) je from HX_SB.SB_SDS_JMCZ_21YJD_ZBJMXX jm1 
+       where jm1.yhswsx IN('JJKC011','JJKC012','JJKC013','JJKC014','JJKC015','JJKC00014','JJKC00015')
+    group by 1
+               union all
+               select jm2.sbuuid,nvl(jm2.xcpxgyxjsyffyjjkc_lj,0)+nvl(jm2.kjxzxqykfxjsyjkffy_lj,0) je  from hx_sb.sb_sds_jmcz_18yjd_mjsrjjkc jm2
+     -- union all
+     -- select jm3.sbuuid,nvl(jm3.XCPXGYXJSYFFYJJKC_BQ,0) yhjmje from hx_sb.SB_SDS_JMCZ_YJD_JMYNSSDEB jm3 --只有这一个字段，无法区分开发费用，是否还需要呢
+               ) yh on sb.sbuuid=yh.sbuuid
+          where sb.rn=1
+        )
+select nb.djxh,'开发新技术、新产品、新工艺发生的研究开发费用加计扣除（企税申报）'zbmc,cast(nb.je as string) dlz,'元' dldw,cast(nb.nd as string) zdysj,'申报年度'zdysjmc  from ndsb nb 
+union
+select yjd.djxh,'开发新技术、新产品、新工艺发生的研究开发费用加计扣除（企税申报）'zbmc,cast(yjd.je as string) dlz,'元' dldw,cast(yjd.nd as string) zdysj,'申报年度'zdysjmc from yjdsb yjd;
+",
+28,资产总额（企税申报）,统计时期数，查询统计期内企业申报的资产总额。资产总额取《A000000企业所得税居民查账年度汇缴基础信息表》的103资产总额。,"当查询年度资产总额时，先取申报表(HX_SB.SB_SBB)，限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联。关联企业所得税年度纳税申报基础信息表2018(HX_SB.SB_SDS_JMCZ_18ND_QYJCXXB)，取ZCZE(资产总额)；关联居民企业（核定征收）企业所得税月（季）度及年度纳税申报（2018版本）（HX_SB.SB_SDS_JMHD_18YJND），取ZCZE_QNPJS（资产总额全年平均数）。
+优先查询年报数据，如果年报数据不存在，则查询查询年度的最大属期月季度申报数据。
+查询属期为近5年数据。",分时段分地区分行业等维度统计企业申报的资产总额。,"with ndsb as(--年度
+        select sb.*,jg.zcze from (
+                                  select row_number()over(partition by sb.djxh,substr(sb.skssqq,1,4) order by sb.lrrq desc) rn,sb.sbuuid,sb.djxh,
+                                         substr(sb.skssqq,1,4) nd
+                                      from hx_sb.sb_sbb sb 
+                                     where nvl(sb.zfbz_1,'N')='N' 
+                                       and gzlx_dm_1 in('1','4','5')
+                                       and substr(sb.skssqq,6,5)='01-01'
+                                       and substr(sb.skssqz,6,5)='12-31'
+                                       and substr(sb.skssqq,1,4)>=cast(year(now())-5 as string)
+                                      -- and sb.djxh='10115101000069375441'
+                                       and sb.yzpzzl_dm in(    
+                                                           'BDA0610073','BDA0611038','BDA0610688','BDA0611039','BDA0611160','BDA0610056',
+                                                           'BDA0610570','BDA0610039','BDA0610778','BDA0611160','BDA0610056','BDA0610570',
+                                                           'BDA0610039','BDA0610779','BDA0610994','BDA0611159'
+                                                          )
+                                 )sb
+              inner join
+                        (
+                          select a.sbuuid,cast(a.zcze as string) zcze,a.lrrq from HX_SB.SB_SDS_JMCZ_18ND_QYJCXXB a
+                                  union
+                          select nd.sbuuid,cast(nd.zcze_qnpjs as string) zcze,nd.lrrq from hx_sb.SB_SDS_JMHD_18YJND nd
+                         ) jg on sb.sbuuid=jg.sbuuid
+            where sb.rn=1
+      ),
+yjdsb as(--月季度
+         select sb.rn,yjd.sbuuid,sb.djxh,sb.nd,cast(coalesce(decode(cast(quarter(skssqz) as bigint),1,qmzcze1,2,qmzcze2,3,qmzcze3,4,qmzcze4),qmzcze) as string) zcze 
+         from (
+               select row_number()over(partition by sb.djxh,substr(sb.skssqq,1,4) order by sb.lrrq desc) rn,sb.sbuuid,sb.djxh,
+                      substr(sb.skssqq,1,4) nd,sb.skssqz
+                   from hx_sb.sb_sbb sb 
+                  where nvl(sb.zfbz_1,'N')='N' 
+                    and gzlx_dm_1 in('1','4','5')
+                    and substr(sb.skssqq,1,4)>=cast(year(now())-5 as string)
+                    and sb.yzpzzl_dm in('BDA0610040','BDA0610756','BDA0610764','BDA0610779','BDA0611033','BDA0611038','BDA0611159')
+                   -- and djxh='10115101000069375441'
+                    and not exists (select 1 from ndsb nb where nb.djxh=sb.djxh and nb.nd=substr(sb.skssqq,1,4))
+              ) sb
+    inner join(select cz.sbuuid,cz.qmzcze1,cz.qmzcze2,cz.qmzcze3,cz.qmzcze4,cz.qmzcze from  hx_sb.sb_sds_jmcz_18yjd cz
+                union
+               select hd.sbuuid,hd.qmzcze1,hd.qmzcze2,hd.qmzcze3,hd.qmzcze4,hd.qmzcze from hx_sb.SB_SDS_JMHD_18YJND hd
+               ) yjd on sb.sbuuid=yjd.sbuuid
+         where rn=1
+        )
+        select nb.djxh,'资产总额（企税申报）'zbmc,cast(nb.zcze as string) dlz,'人' dldw,cast(nb.nd as string) zdysj,'申报年度'zdysjmc  from ndsb nb
+        union 
+        select jb.djxh,'资产总额（企税申报）'zbmc,cast(jb.zcze as string) dlz,'人' dldw,cast(jb.nd as string) zdysj,'申报年度'zdysjmc from yjdsb jb;
+",
+29,从业人数（企税申报）,统计时期数，查询统计期内企业申报的从业人数。其中查询月（季）度数据，取企业所得税月(季)度申报表数据；查询全年数据，取企业所得税年度申报表数据。,"（1）当查询月（季）度从业人数时：先取申报表(HX_SB.SB_SBB)，限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联居民企业（查账征收）企业所得税月（季）度申报2018版(HX_SB.SB_SDS_JMCZ_18YJD）,居民企业（核定征收）企业所得税月（季）度及年度纳税申报（2018版本）（HX_SB.SB_SDS_JMHD_18YJND），取期末从业人数（coalesce(decode(cast(quarter(skssqz) as bigint),1,qmcyrs1,2,qmcyrs2,3,qmcyrs3,4,qmcyrs4),qmcyrs)）合计
+（2）当查询年度从业人数时：先取申报表(HX_SB.SB_SBB)，限制税款所属期在统计期内，更正类型为1、4、5（新产生申报表、增量模式下更正后新产生的申报表、更正后新产生的申报表），作废标志为N或空，按录入日期排序取最后一次申报记录；再通过该条申报记录对应的申报UUID(SBUUID)关联。关联企业所得税年度纳税申报基础信息表2018(HX_SB.SB_SDS_JMCZ_18ND_QYJCXXB),取CYRS(从业人数)；关联居民企业（核定征收）企业所得税月（季）度及年度纳税申报（2018版本）（HX_SB.SB_SDS_JMHD_18YJND），取QYCYRS_QNPJRS(企业从业人数全年平均人数)。
+（3）优先查询年报数据，如果年报数据不存在，则查询查询年度的最大属期月季度申报数据。
+（4）查询属期为近5年数据。",分时段分地区分行业等维度统计企业申报的从业人数。,"with ndsb as(--年度
+        select sb.*,jg.cyrs from (
+                                  select row_number()over(partition by sb.djxh,substr(sb.skssqq,1,4) order by sb.lrrq desc) rn,sb.sbuuid,sb.djxh,
+                                         substr(sb.skssqq,1,4) nd
+                                      from hx_sb.sb_sbb sb 
+                                     where nvl(sb.zfbz_1,'N')='N' 
+                                       and gzlx_dm_1 in('1','4','5')
+                                       and substr(sb.skssqq,6,5)='01-01'
+                                       and substr(sb.skssqz,6,5)='12-31'
+                                       and substr(sb.skssqq,1,4)>=cast(year(now())-5 as string)
+                                      -- and sb.djxh='10115113010000015244'
+                                       and sb.yzpzzl_dm in(    
+                                                           'BDA0610073','BDA0611038','BDA0610688','BDA0611039','BDA0611160','BDA0610056',
+                                                           'BDA0610570','BDA0610039','BDA0610778','BDA0611160','BDA0610056','BDA0610570',
+                                                           'BDA0610039','BDA0610779','BDA0610994','BDA0611159'
+                                                          )
+                                 )sb
+              inner join
+                        (
+                              select a.sbuuid,cast(a.cyrs as string) cyrs,a.lrrq from HX_SB.SB_SDS_JMCZ_18ND_QYJCXXB a
+                               union
+                              select nd.sbuuid,cast(nd.qycyrs_qnpjrs as string) cyrs,nd.lrrq from hx_sb.SB_SDS_JMHD_18YJND nd
+                                ) jg on sb.sbuuid=jg.sbuuid
+            where sb.rn=1
+      ),
+yjdsb as(--月季度
+         select sb.rn,yjd.sbuuid,sb.djxh,sb.nd,cast(coalesce(decode(cast(quarter(skssqz) as bigint),1,qmcyrs1,2,qmcyrs2,3,qmcyrs3,4,qmcyrs4),qmcyrs) as string) cyrs 
+         from (
+               select row_number()over(partition by sb.djxh,substr(sb.skssqq,1,4) order by sb.lrrq desc) rn,sb.sbuuid,sb.djxh,
+                      substr(sb.skssqq,1,4) nd,sb.skssqz
+                   from hx_sb.sb_sbb sb 
+                  where nvl(sb.zfbz_1,'N')='N' 
+                    and gzlx_dm_1 in('1','4','5')
+                    and substr(sb.skssqq,1,4)>=cast(year(now())-5 as string)
+                    --and sb.djxh='10115113010000015244'
+                    and sb.yzpzzl_dm in('BDA0610040','BDA0610756','BDA0610764','BDA0610779','BDA0611033','BDA0611038','BDA0611159')
+                    and not exists (select * from ndsb nb where nb.djxh=sb.djxh and nb.nd=substr(sb.skssqq,1,4))
+              ) sb
+    inner join(select cz.sbuuid,cz.qmcyrs1,cz.qmcyrs2,cz.qmcyrs3,cz.qmcyrs4,cz.qmcyrs from  hx_sb.sb_sds_jmcz_18yjd cz
+                union
+               select hd.sbuuid,hd.qmcyrs1,hd.qmcyrs2,hd.qmcyrs3,hd.qmcyrs4,hd.qmcyrs from hx_sb.SB_SDS_JMHD_18YJND hd
+               ) yjd on sb.sbuuid=yjd.sbuuid
+        )
+        select nb.djxh,'从业人数（企税申报）'zbmc,cast(nb.cyrs as string) dlz,'人' dldw,cast(nb.nd as string) zdysj,'申报年度'zdysjmc  from ndsb nb
+        union
+        select jb.djxh,'从业人数（企税申报）'zbmc,cast(jb.cyrs as string) dlz,'人' dldw,cast(jb.nd as string) zdysj,'申报年度'zdysjmc from yjdsb jb;
+",
+30,营业收入（财务）,统计时期数，查询纳税人在统计期间内申报财务报表中《利润表》的营业收入。取月（季）度或年报的《利润表》中的营业收入本期金额或本年累计金额。,"优先查询年报数据，取财务报表_利润表明细业务表,限制报表类型为年报,所属期选择查询年度,如无则限制所属期起大于等于统计期起，所属期止小于等于统计期止，所属期止与所属期起月份相差为11个月，作废标志为N或空，行名称为营业收入，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报利润总额、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+如果没有查询到年报数据，查询所在年度最大属期的月季度财务报表_利润表明细业务表，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报利润总额、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+查询属期为近5年数据。",分析企业在企业所得税年度申报表中申报的营业收入与财务报表-利润表中申报的营业收入是否存在差异。,"insert overwrite scsw_zgrj.lrb_lsb_nd
+  select lrb.zlbscjuuid,lrb.djxh,year(lrb.ssqq) nd,
+        max(case when lrb.hmc rlike '营业收入' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) yysr,
+        max(case when lrb.hmc rlike '营业成本' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) yycb,
+        max(case when lrb.hmc rlike '销售费用' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) xsfy,
+        max(case when lrb.hmc rlike '财务费用' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) cwfy,
+        max(case when lrb.hmc rlike '管理费用' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) glfy,
+        max(case when lrb.hmc rlike '营业利润' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) yylr,
+        max(case when lrb.hmc rlike '利润总额' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) lrze
+         from sc_szc_sj_ggzt.mx_sb_cwbb_lrb lrb
+            inner join (
+            select lrb.zlbscjuuid,row_number()over(partition by lrb.djxh,year(lrb.ssqz) order by lrb.ssqz desc, (
+                            case when lrb.hmc rlike '营业收入' and (nvl(lrb.bqje,0)<>0 or nvl(lrb.bnljje,0)<>0) then 1 else 0 end+
+                            case when lrb.hmc rlike '营业成本' and (nvl(lrb.bqje,0)<>0 or nvl(lrb.bnljje,0)<>0) then 1 else 0 end+
+                            case when lrb.hmc rlike '营业利润' and (nvl(lrb.bqje,0)<>0 or nvl(lrb.bnljje,0)<>0) then 1 else 0 end+
+                            case when lrb.hmc rlike '利润总额' and (nvl(lrb.bqje,0)<>0 or nvl(lrb.bnljje,0)<>0) then 1 else 0 end+
+                            case when lrb.hmc rlike '净利润'   and (nvl(lrb.bqje,0)<>0 or nvl(lrb.bnljje,0)<>0) then 1 else 0 end) desc,lrb.lrrq desc) rn
+                      from sc_szc_sj_ggzt.mx_sb_cwbb_lrb lrb 
+                       where 1=1 
+                         and year(lrb.ssqq)>=year(now())-5
+                         and lrb.zfrq_1 is null
+                         and months_between(lrb.ssqz,lrb.ssqq)>=11
+             ) mx on lrb.zlbscjuuid=mx.zlbscjuuid
+         where mx.rn=1 
+           and lrb.hmc rlike '营业收入|营业成本|销售费用|财务费用|管理费用|营业利润|利润总额'
+           group by 1,2,3;
+           
+insert overwrite scsw_zgrj.lrb_lsb_yjdbb
+       select lrb.zlbscjuuid,lrb.djxh,year(lrb.ssqz) nd,
+              max(case when lrb.hmc rlike '营业收入' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) yysr,
+              max(case when lrb.hmc rlike '营业成本' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) yycb,
+              max(case when lrb.hmc rlike '销售费用' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) xsfy,
+              max(case when lrb.hmc rlike '财务费用' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) cwfy,
+              max(case when lrb.hmc rlike '管理费用' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) glfy,
+              max(case when lrb.hmc rlike '营业利润' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) yylr,
+              max(case when lrb.hmc rlike '利润总额' then nvl(lrb.bnljje,0)+nvl(lrb.bqje,0) end) lrze
+             from sc_szc_sj_ggzt.mx_sb_cwbb_lrb lrb  
+             inner join (select lrb.zlbscjuuid,row_number()over(partition by lrb.djxh,year(lrb.ssqz) order by lrb.ssqz desc, (
+                            case when lrb.hmc rlike '营业收入' and (nvl(lrb.bqje,0)<>0 or nvl(lrb.bnljje,0)<>0) then 1 else 0 end+
+                            case when lrb.hmc rlike '营业成本' and (nvl(lrb.bqje,0)<>0 or nvl(lrb.bnljje,0)<>0) then 1 else 0 end+
+                            case when lrb.hmc rlike '营业利润' and (nvl(lrb.bqje,0)<>0 or nvl(lrb.bnljje,0)<>0) then 1 else 0 end+
+                            case when lrb.hmc rlike '利润总额' and (nvl(lrb.bqje,0)<>0 or nvl(lrb.bnljje,0)<>0) then 1 else 0 end+
+                            case when lrb.hmc rlike '净利润'   and (nvl(lrb.bqje,0)<>0 or nvl(lrb.bnljje,0)<>0) then 1 else 0 end) desc,lrb.lrrq desc) rn
+                from sc_szc_sj_ggzt.mx_sb_cwbb_lrb lrb 
+               where 1=1 
+                 and year(lrb.ssqq)>=year(now())-5
+                 and lrb.zfrq_1 is null
+                 and months_between(lrb.ssqz,lrb.ssqq)<11
+                 and not exists(select 1 from scsw_zgrj.lrb_lsb_nd nb where nb.djxh=lrb.djxh and year(lrb.ssqz)=nb.nd)
+                 )mx on lrb.zlbscjuuid=mx.zlbscjuuid
+                 where mx.rn=1 
+                   and lrb.hmc rlike '营业收入|营业成本|销售费用|财务费用|管理费用|营业利润|利润总额'
+                   group by 1,2,3;
+
+insert overwrite scsw_zgrj.lrb_lsb             
+select nd.djxh,'营业收入（财务）'zbmc,cast(nd.yysr as string) dlz,'元' dldw,cast(nd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_nd nd
+union
+select yjd.djxh,'营业收入（财务）'zbmc,cast(yjd.yysr as string) dlz,'元' dldw,cast(yjd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_yjdbb yjd
+union
+select nd.djxh,'营业成本（财务）'zbmc,cast(nd.yycb as string) dlz,'元' dldw,cast(nd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_nd nd
+union
+select yjd.djxh,'营业成本（财务）'zbmc,cast(yjd.yycb as string) dlz,'元' dldw,cast(yjd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_yjdbb yjd
+  union
+select nd.djxh,'销售费用（财务）'zbmc,cast(nd.xsfy as string) dlz,'元' dldw,cast(nd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_nd nd
+union
+select yjd.djxh,'销售费用（财务）'zbmc,cast(yjd.xsfy as string) dlz,'元' dldw,cast(yjd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_yjdbb yjd
+    union
+select nd.djxh,'财务费用（财务）'zbmc,cast(nd.cwfy as string) dlz,'元' dldw,cast(nd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_nd nd
+union
+select yjd.djxh,'财务费用（财务）'zbmc,cast(yjd.cwfy as string) dlz,'元' dldw,cast(yjd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_yjdbb yjd
+      union
+select nd.djxh,'管理费用（财务）'zbmc,cast(nd.glfy as string) dlz,'元' dldw,cast(nd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_nd nd
+union
+select yjd.djxh,'管理费用（财务）'zbmc,cast(yjd.glfy as string) dlz,'元' dldw,cast(yjd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_yjdbb yjd
+   union
+select nd.djxh,'营业利润（财务）'zbmc,cast(nd.yylr as string) dlz,'元' dldw,cast(nd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_nd nd
+union
+select yjd.djxh,'营业利润（财务）'zbmc,cast(yjd.yylr as string) dlz,'元' dldw,cast(yjd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_yjdbb yjd
+  union
+select nd.djxh,'利润总额（财务）'zbmc,cast(nd.lrze as string) dlz,'元' dldw,cast(nd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_nd nd
+union
+select yjd.djxh,'利润总额（财务）'zbmc,cast(yjd.lrze as string) dlz,'元' dldw,cast(yjd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lrb_lsb_yjdbb yjd;",
+31,营业成本（财务）,统计时期数，查询纳税人在统计期间内申报财务报表中《利润表》的营业成本。取月（季）度或年报的《利润表》中的营业成本本期金额或本年累计金额。,"优先查询年报数据，取财务报表_利润表明细业务表,限制报表类型为年报,所属期选择查询年度,如无则限制所属期起大于等于统计期起，所属期止小于等于统计期止，所属期止与所属期起月份相差为11个月，作废标志为N或空，行名称为营业成本，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报利润总额、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+如果没有查询到年报数据，查询所在年度最大属期的月季度财务报表_利润表明细业务表,作废标志为N或空，行名称为营业成本，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报营业收入、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+查询属期为近5年数据。",分析企业在企业所得税年度申报表中申报的营业成本与财务报表-利润表中申报的营业成本是否存在差异。,,
+32,销售费用（财务）,统计时期数，查询纳税人在统计期间内申报财务报表中《利润表》的销售费用。取月（季）度或年报的《利润表》中的销售费用本期金额或本年累计金额。,"优先查询年报数据，取财务报表_利润表明细业务表,限制报表类型为年报,所属期选择查询年度,如无则限制所属期起大于等于统计期起，所属期止小于等于统计期止，所属期止与所属期起月份相差为11个月，作废标志为N或空，行名称为销售费用，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报利润总额、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+如果没有查询到年报数据，查询所在年度最大属期的月季度财务报表_利润表明细业务表,作废标志为N或空，行名称为销售费用，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报营业收入、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+查询属期为近5年数据。",分析企业在企业所得税年度申报表中申报的销售费用与财务报表-利润表中申报的销售费用是否存在差异。,,
+33,财务费用（财务）,统计时期数，查询纳税人在统计期间内申报财务报表中《利润表》的财务费用。取月（季）度或年报的《利润表》中的财务费用本期金额或本年累计金额。,"优先查询年报数据，财务报表-利润表（财务报表_利润表明细）业务表,限制报表类型为年报,所属期选择查询年度,如无则限制所属期起大于等于统计期起，所属期止小于等于统计期止，所属期止与所属期起月份相差为11个月，作废标志为N或空，行名称为财务费用，同一纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报营业收入、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+如果没有查询到年报数据，查询所在年度最大属期的月季度财务报表_利润表明细业务表,作废标志为N或空，行名称为财务费用，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报营业收入、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+查询属期为近5年数据。",分析企业在企业所得税年度申报表中申报的财务费用与财务报表-利润表中申报的财务费用是否存在差异。,,
+34,管理费用（财务）,统计时期数，查询纳税人在统计期间内申报财务报表中《利润表》的管理费用。取月（季）度或年报的《利润表》中的管理费用本期金额或本年累计金额。,"优先查询年报数据，财务报表-利润表业务表,限制报表类型为年报,所属期选择查询年度,如无则限制所属期起大于等于统计期起，所属期止小于等于统计期止，所属期止与所属期起月份相差为11个月，作废标志为N或空，行名称为管理费用，同一纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报营业收入、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+如果没有查询到年报数据，查询所在年度最大属期的月季度财务报表_利润表明细业务表,作废标志为N或空，行名称为管理费用，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报营业收入、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+查询属期为近5年数据。",分析企业在企业所得税年度申报表中申报的管理费用与财务报表-利润表中申报的管理费用是否存在差异。,,
+35,营业利润（财务）,统计时期数，查询纳税人在统计期间内申报财务报表中《利润表》的营业利润。取月（季）度或年报的《利润表》中的营业利润本期金额或本年累计金额。,"优先查询年报数据，取财务报表_利润表明细,限制报表类型为年报,所属期选择查询年度,如无则限制所属期起大于等于统计期起，所属期止小于等于统计期止，所属期止与所属期起月份相差为11个月，作废标志为N或空，行名称为营业利润，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报利润总额、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+如果没有查询到年报数据，查询所在年度最大属期的月季度财务报表_利润表明细业务表,作废标志为N或空，行名称为营业利润，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报营业收入、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+查询属期为近5年数据。",分析企业在企业所得税年度申报表中申报的营业利润与财务报表-利润表中申报的营业利润是否存在差异。,,
+36,利润总额（财务）,统计时期数，查询纳税人在统计期间内申报财务报表中《利润表》的利润总额。取月（季）度或年报的《利润表》中的利润总额本期金额或本年累计金额。,"优先查询年报数据，取财务报表_利润表明细业务表,限制报表类型为年报,所属期选择查询年度,如无则限制所属期起大于等于统计期起，所属期止小于等于统计期止，所属期止与所属期起月份相差为11个月，作废标志为N或空，行名称为利润总额，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报利润总额、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+如果没有查询到年报数据，查询所在年度最大属期的月季度财务报表_利润表明细业务表,作废标志为N或空，行名称为利润总额，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（利润表按照填报利润总额、营业成本、营业利润、利润总额、净利润五大项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取bnljje|bqje中的非零非空值合计。
+查询属期为近5年数据。",分析企业在企业所得税年度申报表中的应纳税所得额与财务报表-利润表中申报的利润总额进行对比，结合税会差异进行深入分析。（修改上一段内容）,,
+37,资产总额（财务）,统计时期数，查询纳税人在统计期间内申报财务报表中《资产负债表》的资产总额。取月（季）度或年报的《资产负债表》中的资产总额年末数_资产或年末数或本期期末数或资产金额或金额。,"优先查询年报数据，取财务报表_资产负债表明细表业务表,限制报表类型为年报,所属期选择查询年度,如无则限制所属期起大于等于统计期起，所属期止小于等于统计期止，所属期止与所属期起月份相差为11个月，作废标志为N或空，行名称为资产总计|资产合计，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（资产负债表是资产总计的期初期末以及负债和所有者权益（或股东权益）总计的期初期末四项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取nms_zc,nms,bqqms,zcje_1,je中的非零非空值合计。
+如果没有查询到年报数据，查询所在年度最大属期的月季度财务报表_资产负债表明细表业务表，作废标志为N或空，行名称为资产总计|资产合计，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（资产负债表是资产总计的期初期末以及负债和所有者权益（或股东权益）总计的期初期末四项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取nms_zc,nms,bqqms,zcje_1,je中的非零非空值合计。
+查询属期为近5年数据。",分析企业在企业所得税年度申报表中申报的资产总额与财务报表-资产负债表中申报的资产总额是否存在差异。,"create table scsw_zgrj.lzcfzblsb_nd stored as parquet as
+  select zcfz.zlbscjuuid,zcfz.djxh,year(zcfz.ssqz) nd,
+         max(case when zcfz.zcxmmc rlike '^资产总计|^资产合计' then nvl(zcfz.ncs_zc,0)+nvl(zcfz.nms_zc,0) end) zchj,
+         max(case when zcfz.qyxmmc rlike '负债和所有者权益' then nvl(zcfz.ncs_qy,0)+nvl(zcfz.nms_qy,0) end) qyhj
+         from sc_szc_sj_ggzt.mx_sb_cwbb_zcfzb zcfz
+            inner join (
+            select zcfz.zlbscjuuid,row_number()over(partition by zcfz.djxh,year(zcfz.ssqz) order by zcfz.ssqz desc, (
+                            case when zcfz.zcxmmc rlike '^资产总计|^资产合计' and nvl(zcfz.ncs_zc,0)<>0 then 1 else 0 end+
+                            case when zcfz.zcxmmc rlike '^资产总计|^资产合计' and nvl(zcfz.nms_zc,0)<>0 then 1 else 0 end+
+                            case when zcfz.qyxmmc rlike '负债和所有者权益' and nvl(zcfz.ncs_qy,0)<>0 then 1 else 0 end+
+                            case when zcfz.qyxmmc rlike '负债和所有者权益'   and nvl(zcfz.nms_qy,0)<>0 then 1 else 0 end) desc,zcfz.lrrq desc) rn
+                      from sc_szc_sj_ggzt.mx_sb_cwbb_zcfzb zcfz 
+                       where 1=1 
+                         and year(zcfz.ssqq)>=year(now())-5
+                         and zcfz.zfrq_1 is null
+                         and months_between(zcfz.ssqz,zcfz.ssqq)>=11
+                         ) mx on zcfz.zlbscjuuid=mx.zlbscjuuid
+                     where mx.rn=1 
+                       and (zcfz.zcxmmc rlike '^资产总计|^资产合计'
+                        or zcfz.qyxmmc rlike'负债和所有者权益')
+                       group by 1,2,3;
+                       
+insert overwrite  scsw_zgrj.lzcfzblsb_yjd
+  select zcfz.zlbscjuuid,zcfz.djxh,year(zcfz.ssqz) nd,
+         max(case when zcfz.zcxmmc rlike '^资产总计|^资产合计' then nvl(zcfz.ncs_zc,0)+nvl(zcfz.nms_zc,0) end) zchj,
+         max(case when zcfz.qyxmmc rlike '负债和所有者权益' then nvl(zcfz.ncs_qy,0)+nvl(zcfz.nms_qy,0) end) qyhj
+         from sc_szc_sj_ggzt.mx_sb_cwbb_zcfzb zcfz
+            inner join (
+            select zcfz.zlbscjuuid,row_number()over(partition by zcfz.djxh,year(zcfz.ssqz) order by zcfz.ssqz desc, (
+                            case when zcfz.zcxmmc rlike '^资产总计|^资产合计' and nvl(zcfz.ncs_zc,0)<>0 then 1 else 0 end+
+                            case when zcfz.zcxmmc rlike '^资产总计|^资产合计' and nvl(zcfz.nms_zc,0)<>0 then 1 else 0 end+
+                            case when zcfz.qyxmmc rlike '负债和所有者权益' and nvl(zcfz.ncs_qy,0)<>0 then 1 else 0 end+
+                            case when zcfz.qyxmmc rlike '负债和所有者权益'   and nvl(zcfz.nms_qy,0)<>0 then 1 else 0 end) desc,zcfz.lrrq desc) rn
+                      from sc_szc_sj_ggzt.mx_sb_cwbb_zcfzb zcfz 
+                       where 1=1 
+                         and year(zcfz.ssqq)>=year(now())-5
+                         and zcfz.zfrq_1 is null
+                         and months_between(zcfz.ssqz,zcfz.ssqq)<11
+                         and not exists(select 1 from scsw_zgrj.lzcfzblsb_nd nb where nb.djxh=zcfz.djxh and year(zcfz.ssqz)=nb.nd)
+                         ) mx on zcfz.zlbscjuuid=mx.zlbscjuuid
+                     where mx.rn=1 
+                       and (zcfz.zcxmmc rlike '^资产总计|^资产合计'
+                        or zcfz.qyxmmc rlike'负债和所有者权益')
+                       group by 1,2,3;
+             
+create table scsw_zgrj.zcfzb_lsb stored as parquet as            
+select nd.djxh,'资产总额（财务）'zbmc,cast(nd.zchj as string) dlz,'元' dldw,cast(nd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lzcfzblsb_nd nd
+union
+select yjd.djxh,'资产总额（财务）'zbmc,cast(yjd.zchj as string) dlz,'元' dldw,cast(yjd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lzcfzblsb_yjd yjd
+union
+select nd.djxh,'负债总额（财务）'zbmc,cast(nd.qyhj as string) dlz,'元' dldw,cast(nd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lzcfzblsb_nd nd
+union
+select yjd.djxh,'负债总额（财务）'zbmc,cast(yjd.qyhj as string) dlz,'元' dldw,cast(yjd.nd as string) zdysj,'申报年度'zdysjmc 
+  from scsw_zgrj.lzcfzblsb_yjd yjd;",
+38,负债总额（财务）,统计时期数，查询纳税人在统计期间内申报财务报表中《资产负债表》的负债总额。取月（季）度或年报的《资产负债表》中的负债合计本期金额或本年累计金额。,"优先查询年报数据，取财务报表_资产负债表明细业务表,限制报表类型为年报,所属期选择查询年度,如无则限制所属期起大于等于统计期起，所属期止小于等于统计期止，所属期止与所属期起月份相差为11个月，作废标志为N或空，行名称为‘负债合计'，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（资产负债表是资产总计的期初期末以及负债和所有者权益（或股东权益）总计的期初期末四项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取nms_qy,nms,bqqms,fzqyje,je中的非零分空值。
+如果没有查询到年报数据，查询所在年度最大属期的月季度财务报表_资产负债表明细业务表,作废标志为N或空，行名称为‘负债合计'，同纳税人在同一所属期内填报的多张报表，按照所属期止降序，填报质量降序（资产负债表是资产总计的期初期末以及负债和所有者权益（或股东权益）总计的期初期末四项作为判断标准，优先提取填报非零非空值最多的一张报表统计），录入日期降序提取nms_qy,nms,bqqms,fzqyje,je中的非零分空值合计。
+查询属期为近5年数据。",分析资产负债表中的负债合计，了解纳税人的偿债能力、税款偿还能力、财务结构和负债结构。对比企业所得税的申报情况，分析今后企业所得税的抵免情况等。,,
+39,开具发票金额,统计时期数，查询纳税人在统计期间内开具的全部发票的不含税金额合计，剔除作废发票。,"发票表范围：发票信息归集明细（mx_fp_fpxxgjmx）表。
+取数条件：限制发票作废时间(zfsj)为空，开票日期在统计时段内，按销方纳税人识别号分组，取以上发票表不含税金额合计。",发票相关需求。（注“航空运输电子客票行程单” 和“铁路电子客票”目前未清分给省局）,"select xsfnsrxtdjh djxh,'发票' ywym,'开具发票金额' zbm,kpje dlz,'元' dw,now() tjsj,'开票时间' zdysjmc,kpsj zdysj
+from sc_szc_sj_ggzt.mx_fp_fpxxgjmx where zfsj is null
+and kpsj>=years_sub(trunc(now(),'YYYY'),5);",
+40,开具发票税额,统计时期数，查询纳税人在统计期间内开具的全部发票的税额合计，剔除作废发票。,"发票表范围：发票信息归集明细（mx_fp_fpxxgjmx）表。
+取数条件：限制发票作废时间(zfsj)为空，开票日期在统计时段内，按销方纳税人识别号分组，取以上发票表se（税额）合计。",发票相关需求。（注“航空运输电子客票行程单” 和“铁路电子客票”目前未清分给省局）,"select xsfnsrxtdjh djxh,'发票' ywym,'开具发票税额' zbm,se dlz,'元' dw,now() tjsj,'开票时间' zdysjmc,kpsj zdysj
+from sc_szc_sj_ggzt.mx_fp_fpxxgjmx where zfsj is null
+and kpsj>=years_sub(trunc(now(),'YYYY'),5);",
+41,开具发票份数,统计时期数，查询纳税人在统计期间内开具的全部发票的份数合计，剔除作废发票。,"发票表范围：发票信息归集明细（mx_fp_fpxxgjmx）表。
+取数条件：限制发票作废时间(zfsj)为空，开票日期在统计时段内，按销方纳税人识别号分组，取以上发票表fp_dm（发票代码）、fphm（发票号码）的合并去重合计。",发票相关需求。（注“航空运输电子客票行程单” 和“铁路电子客票”目前未清分给省局）,"select distinct xsfnsrxtdjh djxh,'发票' ywym,'开具发票份数' zbm,concat(fp_dm,fphm) dlz,'元' dw,now() tjsj,'开票时间' zdysjmc,kpsj zdysj
+from sc_szc_sj_ggzt.mx_fp_fpxxgjmx where zfsj is null
+and kpsj>=years_sub(trunc(now(),'YYYY'),5);",
+42,取得发票金额,统计时期数，查询纳税人在统计期间内取得的全部发票不含税金额合计，剔除作废发票。,"发票表范围：发票信息归集明细（mx_fp_fpxxgjmx）表。
+取数条件：限制发票作废时间(zfsj)为空，开票日期在统计时段内，按购方纳税人识别号分组，取以上发票表je（金额）合计。",发票相关需求。（注“航空运输电子客票行程单” 和“铁路电子客票”目前未清分给省局）,"select gmfnsrxtdjh djxh,'发票' ywym,'取得发票金额' zbm,kpje dlz,'元' dw,now() tjsj,'开票时间' zdysjmc,kpsj zdysj
+from sc_szc_sj_ggzt.mx_fp_fpxxgjmx where zfsj is null
+and kpsj>=years_sub(trunc(now(),'YYYY'),5);",
+43,取得发票税额,统计时期数，查询纳税人在统计期间内取得的全部发票税额合计，剔除作废发票。,"发票表范围：发票信息归集明细（mx_fp_fpxxgjmx）表。
+取数条件：限制发票作废时间(zfsj)为空，开票日期在统计时段内，按购方纳税人识别号分组，取以上发票表se（税额）合计。",发票相关需求。（注“航空运输电子客票行程单” 和“铁路电子客票”目前未清分给省局）,"select gmfnsrxtdjh djxh,'发票' ywym,'取得发票税额' zbm,se dlz,'元' dw,now() tjsj,'开票时间' zdysjmc,kpsj zdysj
+from sc_szc_sj_ggzt.mx_fp_fpxxgjmx where zfsj is null
+and kpsj>=years_sub(trunc(now(),'YYYY'),5);",
+44,取得发票份数,统计时期数，查询纳税人在统计期间内取得的全部发票份数合计，剔除作废发票。,"发票表范围：发票信息归集明细（mx_fp_fpxxgjmx）表。
+取数条件：限制发票作废时间(zfsj)为空，开票日期在统计时段内，按购方纳税人识别号分组，取以上发票表fp_dm（发票代码）、fphm（发票号码）的合并去重合计。",发票相关需求。（注“航空运输电子客票行程单” 和“铁路电子客票”目前未清分给省局）,"select gmfnsrxtdjh djxh,'发票' ywym,'取得发票份数' zbm,concat(fp_dm,fphm) dlz,'元' dw,now() tjsj,'开票时间' zdysjmc,kpsj zdysj
+from sc_szc_sj_ggzt.mx_fp_fpxxgjmx where zfsj is null
+and kpsj>=years_sub(trunc(now(),'YYYY'),5);",
+45,发票代开金额,统计时期数，查询纳税人在统计期间内由税务机关根据收款方（或提供劳务服务方）的申请，依照法规、规章以及其他规范性文件的规定，代为向付款方（或接受劳务服务方）开具发票的不含税金额合计，剔除作废发票。,"发票表范围：发票信息归集明细（mx_fp_fpxxgjmx）表。
+取数条件：取代开票，限制发票作废时间(zfsj)为空，开票日期在统计时段内，按销方登记序号分组，取kpje（开票金额）合计。",统计纳税人由税务机关代开发票相关需求。,"select xsfnsrxtdjh djxh,'发票' ywym,'发票代开金额' zbm,kpje dlz,'元' dw,now() tjsj,'开票时间' zdysjmc,kpsj zdysj
+from sc_szc_sj_ggzt.mx_fp_fpxxgjmx where zkdklx_dm='2'and zfsj is null   and xsfnsrsbh is not null
+and kpsj>=years_sub(trunc(now(),'YYYY'),5);",
+46,发票代开份数,统计时期数，查询纳税人在统计期间内由税务机关根据收款方（或提供劳务服务方）的申请，依照法规、规章以及其他规范性文件的规定，代为向付款方（或接受劳务服务方）开具发票的开票份数合计，剔除作废发票。,"发票表范围：发票信息归集明细（mx_fp_fpxxgjmx）表。
+取数条件：取代开票，限制发票作废时间(zfsj)为空，开票日期在统计时段内，按销方登记序号分组，取fp_dm（发票代码）、fphm（发票号码）的合并去重合计。",统计纳税人由税务机关代开发票相关需求。,"select xsfnsrxtdjh djxh,'发票' ywym,'发票代开份数' zbm,concat(fp_dm,fphm) dlz,'元' dw,now() tjsj,'开票时间' zdysjmc,kpsj zdysj
+from sc_szc_sj_ggzt.mx_fp_fpxxgjmx where zkdklx_dm='2' and zfsj is null  and xsfnsrsbh is not null
+and kpsj>=years_sub(trunc(now(),'YYYY'),5);",
+47,反向开票金额,统计时期数，查询纳税人统计期间内增值税发票业务进行反向开票的开票金额，剔除作废发票。,"发票表范围：发票信息归集明细（mx_fp_fpxxgjmx）表。
+取数条件：限制发票作废时间(zfsj)为空，开票日期在统计时段内，作废时间为空，特殊票种标志17（报废产品收购发票），按购方纳税人识别号分组，取以上发票表金额合计。",发票相关需求。,"select gmfnsrxtdjh djxh,'发票' ywym,'反向开票金额' zbm,kpje dlz,'元' dw,now() tjsj,'开票时间' zdysjmc,kpsj zdysj
+from sc_szc_sj_ggzt.mx_fp_fpxxgjmx where fptspzbm ='17' and zfsj is null
+and kpsj>=years_sub(trunc(now(),'YYYY'),5);",
+48,红冲发票金额,统计时期数，查询纳税人统计期间内增值税发票进行红冲的发票金额，剔除作废发票。,"发票表范围：发票信息归集明细（mx_fp_fpxxgjmx）表。
+取数条件：限制发票作废时间(zfsj)为空，开票日期在统计时段内，作废时间为空，发票金额（fpje）小于0，按销方纳税人识别号分组，取以上发票表金额合计。",发票相关需求。,"select xsfnsrxtdjh djxh,'发票' ywym,'红冲发票金额' zbm,kpje dlz,'元' dw,now() tjsj,'开票时间' zdysjmc,kpsj zdysj
+from sc_szc_sj_ggzt.mx_fp_fpxxgjmx where kpje<0 and zfsj is null
+and kpsj>=years_sub(trunc(now(),'YYYY'),5);",
+49,作废发票金额,统计时期数，查询纳税人统计期间内作废发票的金额。,"发票表范围：发票信息归集明细（mx_fp_fpxxgjmx）表。
+取数条件：作废时间（zfsj）不为空，取以上发票表金额合计。",发票相关需求。,"select xsfnsrxtdjh djxh,'发票' ywym,'作废发票金额' zbm,kpje dlz,'元' dw,now() tjsj,
+'开票时间' zdysjmc,kpsj zdysj
+from sc_szc_sj_ggzt.mx_fp_fpxxgjmx where zfsj is not null 
+and kpsj>=years_sub(trunc(now(),'YYYY'),5);",
+50,农产品收购发票开票金额,统计时期数，查询纳税人统计期间内农产品收购发票的金额，剔除作废发票。,"发票表范围：发票信息归集明细（mx_fp_fpxxgjmx）表。
+取数条件：作废时间（zfsj）不为空，开票日期在统计时段内，是否农产品收购发票标志（sfncpsgfpbz）为Y，取以上表金额合计。",发票相关需求。,"select gmfnsrxtdjh djxh,'发票' ywym,'农产品收购发票开票金额' zbm,kpje dlz,'元' dw,now() tjsj,
+'开票时间' zdysjmc,kpsj zdysj
+from sc_szc_sj_ggzt.mx_fp_fpxxgjmx 
+where sfncpsgfpbz='Y' and zfsj is null
+and kpsj>=years_sub(trunc(now(),'YYYY'),5);",

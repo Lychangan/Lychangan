@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>招商沪深300增强策略ETF(561990) 六维分析报告</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0e14;
+  --surface: #121820;
+  --surface2: #1a2430;
+  --border: #2a3a4a;
+  --text: #e8edf2;
+  --text-muted: #8899aa;
+  --red: #ff4757;
+  --red-dim: rgba(255,71,87,0.12);
+  --orange: #ff7f3f;
+  --yellow: #ffc93c;
+  --green: #2ed573;
+  --blue: #45aaf2;
+  --purple: #a855f7;
+  --accent: #ff6b35;
+  --accent2: #00d2d3;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Serif SC', serif;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+::selection { background: var(--accent); color: #fff; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+/* Header */
+.header {
+  position: relative;
+  padding: 60px 40px 40px;
+  background: linear-gradient(135deg, #0f1923 0%, #1a0a0a 50%, #0b0e14 100%);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: -50%;
+  right: -20%;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(255,71,87,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.header::after {
+  content: '';
+  position: absolute;
+  bottom: -30%;
+  left: -10%;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(255,107,53,0.04) 0%, transparent 70%);
+  pointer-events: none;
+}
+.header-content { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+.header-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  background: var(--red-dim);
+  color: var(--red);
+  border: 1px solid rgba(255,71,87,0.25);
+  margin-bottom: 20px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.header h1 {
+  font-size: clamp(28px, 4.5vw, 52px);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.header h1 .code {
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 0.5em;
+  vertical-align: middle;
+  margin-left: 8px;
+}
+.header .subtitle {
+  font-size: 16px;
+  color: var(--text-muted);
+  margin-bottom: 24px;
+}
+.header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 40px;
+}
+.header-meta span {
+  font-size: 13px;
+  color: var(--text-muted);
+  font-family: 'JetBrains Mono', monospace;
+}
+.header-meta strong { color: var(--text); font-weight: 600; }
+
+/* Risk Banner */
+.risk-banner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 40px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 18px;
+}
+.risk-badge.danger {
+  background: var(--red-dim);
+  color: var(--red);
+  border: 1px solid rgba(255,71,87,0.3);
+}
+.risk-badge .icon { font-size: 28px; }
+.risk-stats {
+  display: flex;
+  gap: 28px;
+  font-size: 13px;
+}
+.risk-stats .stat { text-align: center; }
+.risk-stats .stat .val { font-size: 22px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.risk-stats .stat .lbl { color: var(--text-muted); font-size: 11px; margin-top: 2px; }
+
+/* Container */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 40px 80px; }
+
+/* Section */
+.section {
+  margin-top: 50px;
+  padding: 36px 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  position: relative;
+}
+.section::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 4px;
+  height: 48px;
+  border-radius: 0 0 4px 0;
+}
+.section-title {
+  font-size: 20px;
+  font-weight: 700;
+  margin-bottom: 24px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-title .emoji { font-size: 22px; }
+
+/* Status Card */
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.status-item {
+  padding: 14px 16px;
+  background: var(--surface2);
+  border-radius: 8px;
+  text-align: center;
+}
+.status-item .label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.status-item .value { font-size: 15px; font-weight: 700; }
+
+/* Operation Table */
+.op-table, .cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 13px;
+}
+.op-table th, .cmp-table th {
+  background: var(--surface2);
+  padding: 10px 12px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.op-table td, .cmp-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(42,58,74,0.4);
+}
+.op-table tr:last-child td, .cmp-table tr:last-child td { border-bottom: none; }
+.op-table .buy { color: var(--green); }
+.op-table .sell { color: var(--red); }
+.op-table .hold { color: var(--yellow); }
+
+/* Money Table */
+.money-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0;
+  font-size: 13px;
+}
+.money-table th {
+  background: var(--surface2);
+  padding: 10px 12px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--text-muted);
+  border-bottom: 1px solid var(--border);
+}
+.money-table td {
+  padding: 10px 12px;
+  text-align: center;
+  border-bottom: 1px solid rgba(42,58,74,0.4);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+}
+.money-table tr.total td { font-weight: 700; background: var(--surface2); }
+.money-table .warn { color: var(--yellow); }
+
+/* Price Levels */
+.price-levels {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 10px;
+}
+.price-card {
+  padding: 14px;
+  background: var(--surface2);
+  border-radius: 8px;
+  text-align: center;
+}
+.price-card .label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.price-card .price { font-size: 18px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.price-card .note { font-size: 10px; color: var(--text-muted); margin-top: 2px; }
+.price-card .pressure .price { color: var(--red); }
+.price-card .support .price { color: var(--green); }
+.price-card .current .price { color: var(--accent2); }
+
+/* Score Grid */
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.score-card {
+  padding: 16px;
+  background: var(--surface2);
+  border-radius: 10px;
+  text-align: center;
+}
+.score-card .dim { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+.score-card .score { font-size: 28px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.score-card .weight { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.score-card .desc { font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+
+/* Radar Chart Container */
+.chart-container {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  margin: 30px auto;
+}
+
+/* Compare Section */
+.cmp-highlight { color: var(--accent2); font-weight: 700; }
+.cmp-recommend {
+  margin: 20px 0;
+  padding: 18px 20px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(0,210,211,0.08), rgba(69,170,242,0.06));
+  border: 1px solid rgba(0,210,211,0.2);
+}
+.cmp-recommend h4 { color: var(--accent2); margin-bottom: 8px; }
+.rank-list { margin: 16px 0; }
+.rank-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(42,58,74,0.3);
+}
+.rank-item:last-child { border-bottom: none; }
+.rank-item .rank { font-size: 24px; flex-shrink: 0; }
+.rank-item .info h4 { font-size: 14px; font-weight: 600; }
+.rank-item .info p { font-size: 12px; color: var(--text-muted); }
+
+/* Macro & Industry */
+.macro-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 700px) { .macro-grid { grid-template-columns: 1fr; } }
+.macro-card {
+  padding: 18px;
+  background: var(--surface2);
+  border-radius: 8px;
+  border-left: 3px solid;
+}
+.macro-card.bull { border-color: var(--green); }
+.macro-card.bear { border-color: var(--red); }
+.macro-card.neutral { border-color: var(--yellow); }
+.macro-card h4 { font-size: 13px; margin-bottom: 8px; }
+.macro-card ul { list-style: none; }
+.macro-card li {
+  font-size: 12px;
+  color: var(--text-muted);
+  padding: 3px 0;
+  position: relative;
+  padding-left: 14px;
+}
+.macro-card li::before {
+  content: '·';
+  position: absolute;
+  left: 0;
+  color: var(--text-muted);
+}
+
+/* Risk Tips */
+.risk-list {
+  list-style: none;
+  padding: 0;
+}
+.risk-list li {
+  padding: 8px 0 8px 20px;
+  position: relative;
+  font-size: 13px;
+  color: var(--text-muted);
+  border-bottom: 1px solid rgba(42,58,74,0.2);
+}
+.risk-list li:last-child { border-bottom: none; }
+.risk-list li::before {
+  content: '⚠';
+  position: absolute;
+  left: 0;
+  color: var(--yellow);
+}
+
+/* Comment */
+.comment-box {
+  margin: 20px 0;
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(255,71,87,0.06), rgba(255,107,53,0.04));
+  border: 1px solid rgba(255,71,87,0.15);
+  border-radius: 10px;
+}
+.comment-box .line {
+  padding: 6px 0;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.comment-box .line strong { color: var(--red); }
+
+/* Tab System for History */
+.tabs {
+  display: flex;
+  gap: 0;
+  margin-top: 30px;
+  border-bottom: 1px solid var(--border);
+}
+.tab-btn {
+  padding: 10px 24px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+.tab-btn:hover { color: var(--text); }
+.tab-btn.active {
+  color: var(--accent2);
+  border-bottom-color: var(--accent2);
+}
+.tab-content { display: none; padding: 20px 0; }
+.tab-content.active { display: block; }
+
+/* History Stats */
+.history-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 40px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+  line-height: 2;
+}
+.footer strong { color: var(--red); }
+
+/* Animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.section { animation: fadeUp 0.6s ease-out both; }
+.section:nth-child(2) { animation-delay: 0.1s; }
+.section:nth-child(3) { animation-delay: 0.2s; }
+.section:nth-child(4) { animation-delay: 0.3s; }
+.section:nth-child(5) { animation-delay: 0.4s; }
+.section:nth-child(6) { animation-delay: 0.5s; }
+
+@media (max-width: 600px) {
+  .container { padding: 0 16px 40px; }
+  .header { padding: 32px 16px 24px; }
+  .risk-banner { padding: 20px 16px; flex-direction: column; align-items: flex-start; }
+  .header-meta { flex-direction: column; gap: 6px; }
+  .section { padding: 24px 16px; }
+  .status-grid { grid-template-columns: repeat(2, 1fr); }
+  .score-grid { grid-template-columns: repeat(2, 1fr); }
+  .op-table { font-size: 11px; }
+  .op-table th, .op-table td { padding: 6px 8px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-content">
+    <div class="header-badge">ETF 六维投资分析</div>
+    <h1>沪深300增强ETF招商 <span class="code">561990</span></h1>
+    <p class="subtitle">招商沪深300增强策略交易型开放式指数证券投资基金 · 宽基ETF · 指数增强型</p>
+    <div class="header-meta">
+      <span>📅 分析时间：<strong>2026-05-21</strong></span>
+      <span>📊 跟踪指数：<strong>沪深300指数</strong></span>
+      <span>🏛 基金管理人：<strong>招商基金</strong></span>
+      <span>👤 基金经理：<strong>蔡振 / 文雨</strong></span>
+      <span>📅 成立日期：<strong>2021-12-02</strong></span>
+    </div>
+  </div>
+</header>
+
+<div class="risk-banner">
+  <div class="risk-badge danger">
+    <span class="icon">🔴</span>
+    <span>高风险</span>
+  </div>
+  <div class="risk-stats">
+    <div class="stat"><div class="val" style="color:var(--red)">4.95</div><div class="lbl">综合得分/10</div></div>
+    <div class="stat"><div class="val" style="color:var(--yellow)">🟡</div><div class="lbl">分歧信号</div></div>
+    <div class="stat"><div class="val">5%</div><div class="lbl">建议仓位</div></div>
+    <div class="stat"><div class="val">3.80亿</div><div class="lbl">最新规模</div></div>
+    <div class="stat"><div class="val">1.055</div><div class="lbl">当前价(元)</div></div>
+  </div>
+</div>
+
+<div class="container">
+
+<!-- ★ Section 1: 综合操作建议 -->
+<section class="section" style="border-left-color:var(--accent);">
+  <div class="section-title"><span class="emoji">★</span> 综合操作建议 <span style="font-size:13px;color:var(--text-muted);font-weight:400;">— 核心输出，最详细</span></div>
+
+  <div class="status-grid">
+    <div class="status-item"><div class="label">当前状态</div><div class="value" style="color:var(--yellow);">持有观望</div></div>
+    <div class="status-item"><div class="label">信号类型</div><div class="value" style="color:var(--yellow);">🟡 分歧信号</div></div>
+    <div class="status-item"><div class="label">宏观/行业环境</div><div class="value" style="color:var(--yellow);">中性</div></div>
+    <div class="status-item"><div class="label">建议仓位</div><div class="value" style="color:var(--yellow);">0%-5%</div></div>
+  </div>
+
+  <h3 style="font-size:15px;margin-bottom:12px;">具体价位操作方案</h3>
+  <table class="op-table">
+    <thead><tr><th>操作</th><th>触发价格/条件</th><th>仓位调整</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="buy">首次建仓</td>
+        <td>价格回落至 <strong>1.020-1.030元</strong> 附近<br><span style="font-size:11px;color:var(--text-muted);">60日均线/前期回调密集区</span></td>
+        <td>总仓位5%</td>
+        <td>沪深300估值偏高，仅轻仓试探</td>
+      </tr>
+      <tr>
+        <td class="buy">加仓</td>
+        <td>价格突破 <strong>1.080元</strong> 且放量确认<br><span style="font-size:11px;color:var(--text-muted);">突破前高</span></td>
+        <td>增加3%仓位</td>
+        <td>需确认趋势突破有效</td>
+      </tr>
+      <tr>
+        <td class="sell">减仓</td>
+        <td>价格跌破 <strong>1.020元</strong></td>
+        <td>减少50%仓位</td>
+        <td>跌破关键支撑位</td>
+      </tr>
+      <tr>
+        <td class="sell">止损清仓</td>
+        <td>价格跌破 <strong>0.990元</strong></td>
+        <td>全部清仓</td>
+        <td>中期趋势转空信号</td>
+      </tr>
+      <tr>
+        <td class="hold">止盈</td>
+        <td>价格触及 <strong>1.100元</strong> 附近<br><span style="font-size:11px;color:var(--text-muted);">布林上轨/前高区域</span></td>
+        <td>减仓50%或全部止盈</td>
+        <td>估值高位+获利了结</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 style="font-size:15px;margin:20px 0 12px;">分批操作计划</h3>
+  <div style="padding:12px 16px;background:var(--surface2);border-radius:8px;margin-bottom:16px;">
+    <div style="margin-bottom:6px;">▸ <strong>第一批 (50%)</strong>：在 <strong style="color:var(--green);">1.025元</strong> 附近买入计划仓位的50%</div>
+    <div style="margin-bottom:6px;">▸ <strong>第二批 (30%)</strong>：确认站稳20日均线后在 <strong style="color:var(--green);">1.040元</strong> 附近买入30%</div>
+    <div style="margin-bottom:0;">▸ <strong>第三批 (20%)</strong>：确认突破前高后在 <strong style="color:var(--green);">1.080元</strong> 附近买入20%</div>
+  </div>
+
+  <h3 style="font-size:15px;margin:20px 0 12px;">资金分配与股数计算 <span style="font-size:11px;color:var(--text-muted);font-weight:400;">（基于总资金20,000元，仓位5%）</span></h3>
+  <table class="money-table">
+    <thead><tr><th>批次</th><th>买入价</th><th>分配金额</th><th>理论股数</th><th>实际买入(整手)</th><th>实际投入</th><th>未用资金</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>第一批(50%)</td>
+        <td>1.025元</td>
+        <td>500元</td>
+        <td>487股</td>
+        <td>400股(4手)</td>
+        <td>410元</td>
+        <td>90元</td>
+      </tr>
+      <tr>
+        <td>第二批(30%)</td>
+        <td>1.040元</td>
+        <td>300元</td>
+        <td>288股</td>
+        <td class="warn">⚠️不足1手</td>
+        <td>—</td>
+        <td>300元</td>
+      </tr>
+      <tr>
+        <td>第三批(20%)</td>
+        <td>1.080元</td>
+        <td>200元</td>
+        <td>185股</td>
+        <td class="warn">⚠️不足1手</td>
+        <td>—</td>
+        <td>200元</td>
+      </tr>
+      <tr class="total">
+        <td>合计</td>
+        <td>—</td>
+        <td>1,000元</td>
+        <td>—</td>
+        <td>400股(4手)</td>
+        <td>410元</td>
+        <td>590元</td>
+      </tr>
+    </tbody>
+  </table>
+  <div style="padding:10px 14px;background:var(--red-dim);border-radius:6px;font-size:12px;color:var(--yellow);margin-top:8px;">
+    ⚠️ 总资金20,000元下5%仓位仅1,000元，分批后每批资金更少，二、三批均不足1手(100股)。建议如果真要参与，直接一次性在1.025元附近买入400股(4手)，剩余590元等更适合的机会。
+  </div>
+
+  <h3 style="font-size:15px;margin:20px 0 12px;">关键价位一览表</h3>
+  <div class="price-levels">
+    <div class="price-card"><div class="label">🔴 强压力位</div><div class="price" style="color:var(--red);">1.100</div><div class="note">前高/整数关口</div></div>
+    <div class="price-card"><div class="label">🟠 弱压力位</div><div class="price" style="color:var(--orange);">1.080</div><div class="note">近期反弹高点</div></div>
+    <div class="price-card" style="border:1px solid var(--accent2);"><div class="label">⚪ 当前价</div><div class="price" style="color:var(--accent2);">1.055</div><div class="note">05-20收盘</div></div>
+    <div class="price-card"><div class="label">🟢 弱支撑位</div><div class="price" style="color:var(--green);">1.040</div><div class="note">20日均线附近</div></div>
+    <div class="price-card"><div class="label">🟢 强支撑位</div><div class="price" style="color:var(--green);">1.020</div><div class="note">60日均线附近</div></div>
+    <div class="price-card"><div class="label">⛔ 止损线</div><div class="price" style="color:var(--red);">0.990</div><div class="note">跌破强支撑3%</div></div>
+  </div>
+</section>
+
+<!-- Section 2: 数据概览 -->
+<section class="section" style="border-left-color:var(--blue);">
+  <div class="section-title"><span class="emoji">📊</span> 数据概览</div>
+  <table class="op-table">
+    <thead><tr><th>指标</th><th>数值</th></tr></thead>
+    <tbody>
+      <tr><td>ETF名称/代码</td><td>招商沪深300增强策略ETF / 561990</td></tr>
+      <tr><td>当前价格</td><td>1.055元（2026-05-20收盘）</td></tr>
+      <tr><td>今日涨跌幅</td><td>-0.47%</td></tr>
+      <tr><td>日内高/低</td><td>1.059 / 1.048</td></tr>
+      <tr><td>成交额</td><td>2,941.69万元</td></tr>
+      <tr><td>成交量</td><td>27.93万手</td></tr>
+      <tr><td>单位净值</td><td>1.0607元（2026-05-15）</td></tr>
+      <tr><td>折溢价率</td><td>0.28%</td></tr>
+      <tr><td>跟踪指数</td><td>沪深300指数（当前 4,850.70点）</td></tr>
+      <tr><td>ETF规模</td><td>3.80亿元（2026-05-19）</td></tr>
+      <tr><td>近5日资金流向</td><td style="color:var(--red);">连续4日净赎回，5/20主力净流出536.6万元</td></tr>
+      <tr><td>近1月收益</td><td>+1.16%</td></tr>
+      <tr><td>近3月收益</td><td>-0.50%</td></tr>
+      <tr><td>近6月收益</td><td>+2.25%</td></tr>
+      <tr><td>近1年收益</td><td>+22.05%</td></tr>
+      <tr><td>近3年收益</td><td>+28.69%</td></tr>
+      <tr><td>成立以来收益</td><td>+6.07%</td></tr>
+      <tr><td>年化跟踪误差</td><td>3.44%</td></tr>
+      <tr><td>管理费率</td><td>0.50%/年</td></tr>
+      <tr><td>托管费率</td><td>0.10%/年</td></tr>
+      <tr><td>数据获取时间</td><td>2026-05-21</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Section 3: 宏观局势 -->
+<section class="section" style="border-left-color:var(--yellow);">
+  <div class="section-title"><span class="emoji">🌍</span> 宏观局势快评</div>
+  <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;">当前环境：<strong style="color:var(--yellow);">中性</strong>（宏观得分 <strong>6/10</strong>）</p>
+  <div class="macro-grid">
+    <div class="macro-card bull">
+      <h4>🟢 利好因素</h4>
+      <ul>
+        <li>沪深300年内涨约5%，A股处于结构性牛市，上证稳定在4100-4200区间</li>
+        <li>央行一季度货币政策报告释放偏宽松信号，资金面充裕</li>
+        <li>外资投行持续看多：摩根大通目标5200点，高盛目标5300点</li>
+        <li>沪深300 PE(14.6)远低于标普500(29.1)，国际横向对比仍有吸引力</li>
+        <li>AI算力产业链爆发，科技成长板块强势</li>
+      </ul>
+    </div>
+    <div class="macro-card bear">
+      <h4>🔴 利空因素</h4>
+      <ul>
+        <li>4月主要经济指标环比增速均低于过去两年同期（来源：固收研报）</li>
+        <li>中东地缘冲突持续，国际油价波动影响输入性通胀预期</li>
+        <li>沪深300近期从4998高点回落至4850，短期调整压力</li>
+        <li>ETF整体连续7个交易日净流出累计超2170亿元（来源：A股周复盘）</li>
+        <li>上证指数PE估值已处近十年99.92%分位（来源：公开研报）</li>
+      </ul>
+    </div>
+  </div>
+  <div style="margin-top:12px;font-size:12px;color:var(--text-muted);">
+    📌 信息来源：公开财经研报、东方财富、同花顺，数据截至2026-05-20
+  </div>
+</section>
+
+<!-- Section 4: 行业趋势 -->
+<section class="section" style="border-left-color:var(--purple);">
+  <div class="section-title"><span class="emoji">🏭</span> 行业趋势研判 <span style="font-size:13px;color:var(--text-muted);font-weight:400;">（行业得分 6/10）</span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div style="padding:16px;background:var(--surface2);border-radius:8px;">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">景气度方向</div>
+      <div style="font-size:18px;font-weight:700;color:var(--yellow);">⟷ 平稳</div>
+    </div>
+    <div style="padding:16px;background:var(--surface2);border-radius:8px;">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">核心逻辑</div>
+      <div style="font-size:14px;font-weight:600;">宽基ETF行业高度分散，无单一行业集中风险</div>
+    </div>
+  </div>
+
+  <h3 style="font-size:14px;margin:16px 0 8px;">📋 行业结构分析</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;">
+    <span style="padding:4px 12px;background:var(--surface2);border-radius:16px;font-size:12px;">制造业 55.92%</span>
+    <span style="padding:4px 12px;background:var(--surface2);border-radius:16px;font-size:12px;">金融业 20.33%</span>
+    <span style="padding:4px 12px;background:var(--surface2);border-radius:16px;font-size:12px;">信息技术 5.00%</span>
+    <span style="padding:4px 12px;background:var(--surface2);border-radius:16px;font-size:12px;">采矿业 4.69%</span>
+    <span style="padding:4px 12px;background:var(--surface2);border-radius:16px;font-size:12px;">科学研究 4.12%</span>
+  </div>
+
+  <div style="margin-top:16px;padding:14px;background:var(--surface2);border-radius:8px;">
+    <div style="font-size:13px;margin-bottom:6px;"><strong>十大重仓股（2026-03-31）</strong></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px;font-size:12px;color:var(--text-muted);">
+      <div>宁德时代 4.64%</div>
+      <div>立讯精密 3.50%</div>
+      <div>海康威视 3.14%</div>
+      <div>药明康德 3.04%</div>
+      <div>中国平安 2.98%</div>
+      <div>紫金矿业 2.84%</div>
+      <div>中国联通 2.42%</div>
+      <div>贵州茅台 2.41%</div>
+      <div>工商银行 1.82%</div>
+      <div>农业银行 1.82%</div>
+    </div>
+  </div>
+
+  <div style="margin-top:12px;font-size:12px;color:var(--text-muted);">
+    📌 行业趋势验证：电子行业以16.3%权重位居沪深300第一（来源：公开研报），AI算力产业链持续活跃，但传统行业表现平稳。
+  </div>
+</section>
+
+<!-- Section 5: 六维评分 -->
+<section class="section" style="border-left-color:var(--green);">
+  <div class="section-title"><span class="emoji">📈</span> 六维综合评分</div>
+  <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">宽基ETF权重分配：宏观30% · 行业10% · 估值20% · 技术15% · 资金15% · 趋势10%</p>
+
+  <div class="score-grid">
+    <div class="score-card"><div class="dim">宏观局势</div><div class="score" style="color:var(--yellow);">6</div><div class="weight">权重 30%</div><div class="desc">中性偏多，A股牛市+外资看多</div></div>
+    <div class="score-card"><div class="dim">行业趋势</div><div class="score" style="color:var(--yellow);">6</div><div class="weight">权重 10%</div><div class="desc">宽基分散，AI科技景气高位</div></div>
+    <div class="score-card"><div class="dim">估值面</div><div class="score" style="color:var(--red);">3</div><div class="weight">权重 20%</div><div class="desc">PE百分位91.67%，近5年最高</div></div>
+    <div class="score-card"><div class="dim">技术面</div><div class="score" style="color:var(--yellow);">5</div><div class="weight">权重 15%</div><div class="desc">季线金叉长期多，短期缠绕</div></div>
+    <div class="score-card"><div class="dim">资金面</div><div class="score" style="color:var(--orange);">4</div><div class="weight">权重 15%</div><div class="desc">连续净赎回，规模缩水40%</div></div>
+    <div class="score-card"><div class="dim">趋势面</div><div class="score" style="color:var(--yellow);">6</div><div class="weight">权重 10%</div><div class="desc">近1年+22%，中期向上</div></div>
+  </div>
+
+  <div style="display:flex;justify-content:center;margin:10px 0;">
+    <div style="padding:16px 32px;background:var(--surface2);border-radius:10px;text-align:center;">
+      <div style="font-size:12px;color:var(--text-muted);margin-bottom:4px;">综合加权得分</div>
+      <div style="font-size:42px;font-weight:900;color:var(--red);font-family:'JetBrains Mono',monospace;">4.95<span style="font-size:18px;color:var(--text-muted);">/10</span></div>
+    </div>
+  </div>
+
+  <!-- Radar Chart -->
+  <div class="chart-container">
+    <canvas id="radarChart" width="500" height="500"></canvas>
+  </div>
+</section>
+
+<!-- Section 6: 同类ETF推荐 -->
+<section class="section" style="border-left-color:var(--accent2);">
+  <div class="section-title"><span class="emoji">🏆</span> 同类ETF推荐与对比</div>
+
+  <table class="cmp-table">
+    <thead>
+      <tr>
+        <th>对比维度</th>
+        <th style="color:var(--red);">561990 (本基金)</th>
+        <th style="color:var(--green);">510310 (易方达)</th>
+        <th style="color:var(--green);">510300 (华泰柏瑞)</th>
+        <th style="color:var(--green);">159919 (嘉实)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>ETF类型</td><td>增强型</td><td>标准被动型</td><td>标准被动型</td><td>标准被动型</td></tr>
+      <tr><td>跟踪指数</td><td>沪深300增强</td><td>沪深300</td><td>沪深300</td><td>沪深300</td></tr>
+      <tr><td>ETF规模(亿元)</td><td style="color:var(--red);">3.80</td><td style="color:var(--green);">~1,436 ⭐</td><td style="color:var(--green);">~3,500 ⭐</td><td style="color:var(--green);">~950</td></tr>
+      <tr><td>日均成交额</td><td style="color:var(--red);">~3,000万</td><td style="color:var(--green);">~数亿</td><td style="color:var(--green);">~数十亿 ⭐</td><td style="color:var(--green);">~数亿</td></tr>
+      <tr><td>管理费率</td><td style="color:var(--red);">0.50%</td><td style="color:var(--green);">0.15% ⭐</td><td style="color:var(--green);">0.15% ⭐</td><td style="color:var(--green);">0.15% ⭐</td></tr>
+      <tr><td>托管费率</td><td style="color:var(--red);">0.10%</td><td style="color:var(--green);">0.05%</td><td style="color:var(--green);">0.05%</td><td style="color:var(--green);">0.05%</td></tr>
+      <tr><td>合计费率</td><td style="color:var(--red);font-weight:700;">0.60%</td><td style="color:var(--green);font-weight:700;">0.20%</td><td style="color:var(--green);font-weight:700;">0.20%</td><td style="color:var(--green);font-weight:700;">0.20%</td></tr>
+      <tr><td>近1年收益</td><td>22.05%</td><td>~22%</td><td>~22%</td><td>~22%</td></tr>
+      <tr><td>跟踪误差</td><td style="color:var(--red);">3.44%</td><td style="color:var(--green);"><0.5%</td><td style="color:var(--green);"><0.5%</td><td style="color:var(--green);"><0.5%</td></tr>
+      <tr><td>折溢价率</td><td>0.28%</td><td><0.1%</td><td><0.1%</td><td><0.1%</td></tr>
+      <tr><td>基金公司</td><td>招商基金</td><td>易方达基金</td><td>华泰柏瑞</td><td>嘉实基金</td></tr>
+    </tbody>
+  </table>
+
+  <div class="cmp-recommend">
+    <h4>⭐ 核心问题：561990的"增强"陷阱</h4>
+    <p style="font-size:13px;color:var(--text-muted);">
+      561990作为增强型ETF，管理费率(0.60%)是普通沪深300ETF(0.20%)的<strong style="color:var(--red);">整整3倍</strong>。但近1年22.05%的收益与沪深300指数基本持平，<strong style="color:var(--red);">完全没有体现出"增强"效果</strong>。高费率反而成为长期收益的拖累——十年差距可达4%以上。同时规模仅3.8亿且持续缩水，流动性差，跟踪误差3.44%远高于同类。
+    </p>
+  </div>
+
+  <div class="rank-list">
+    <div class="rank-item">
+      <div class="rank">🥇</div>
+      <div class="info">
+        <h4>510310 易方达沪深300ETF</h4>
+        <p>合计费率仅0.20%/年，规模约1,436亿，流动性极佳，跟踪精度高。适合长期定投和费率敏感型投资者。</p>
+      </div>
+    </div>
+    <div class="rank-item">
+      <div class="rank">🥈</div>
+      <div class="info">
+        <h4>510300 华泰柏瑞沪深300ETF</h4>
+        <p>市场龙头ETF，规模约3,500亿，日均成交额数十亿，交易成本最低。适合高频交易和大额进出。</p>
+      </div>
+    </div>
+    <div class="rank-item">
+      <div class="rank">🥉</div>
+      <div class="info">
+        <h4>159919 嘉实沪深300ETF</h4>
+        <p>深交所上市选择，同样低费率0.20%/年，规模约950亿。适合深市投资者。</p>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:14px 18px;background:var(--red-dim);border-radius:8px;">
+    <strong style="color:var(--red);">💡 替换建议：</strong>
+    <span style="font-size:13px;color:var(--text-muted);">
+      如果您已持有561990，强烈建议卖出换入<strong style="color:var(--accent2);">510310</strong>或<strong style="color:var(--accent2);">510300</strong>。费率低3倍、流动性好百倍、跟踪更精准。但需注意：当前沪深300估值处于历史高位（PE百分位92%），建议等待回调后再进场。
+    </span>
+  </div>
+</section>
+
+<!-- Section 7: 风险提示 -->
+<section class="section" style="border-left-color:var(--red);">
+  <div class="section-title"><span class="emoji">⚠️</span> 风险提示</div>
+  <ul class="risk-list">
+    <li>消息面时效性风险：宏观与行业信息具有滞后性，突发事件可能使分析快速失效</li>
+    <li>宏观事件不确定性：国际局势和政策变化难以预测，存在方向性误判可能</li>
+    <li>数据滞后风险：部分估值和景气度数据存在发布延迟</li>
+    <li>ETF规模偏小（3.8亿），流动性风险需关注，大额进出可能有冲击成本</li>
+    <li>沪深300估值百分位极高（近5年100%），当前追高风险较大</li>
+    <li>免责声明：以上分析仅供参考学习，不构成任何投资建议，投资有风险，决策需谨慎</li>
+  </ul>
+</section>
+
+<!-- Section 8: 锐评 -->
+<section class="section" style="border-left-color:var(--orange);">
+  <div class="section-title"><span class="emoji">🔥</span> 锐评</div>
+  <div class="comment-box">
+    <div class="line"><strong>一句话定性：</strong>号称"增强"却收3倍管理费，表现跟普通沪深300没啥两样，纯纯的"费率增强"。</div>
+    <div class="line"><strong>核心矛盾：</strong>沪深300现在PE百分位近10年92%、近5年100%，估值在历史天花板附近。而561990自身规模持续缩水（6亿→3.6亿），资金一直在跑，费率还比普通版贵3倍——上不去下不来，尴尬至极。</div>
+    <div class="line"><strong>一句话建议：</strong>别碰这个"伪增强"，真想配沪深300就去买510310（0.20%费率），但要等沪深300估值回调到合理位置再进场，现在追高风险很大。</div>
+  </div>
+</section>
+
+<!-- Section 9: 历史数据 -->
+<section class="section" style="border-left-color:var(--accent2);">
+  <div class="section-title"><span class="emoji">📚</span> 历史分析数据</div>
+  <div style="padding:12px 0;font-size:12px;color:var(--text-muted);">
+    数据查询时间：<strong>2026-05-21 当前分析</strong>（首次分析，暂无历史记录）
+  </div>
+  <div style="padding:24px;text-align:center;color:var(--text-muted);font-size:13px;background:var(--surface2);border-radius:8px;">
+    这是首次分析561990，后续再次分析时将在此展示历史记录对比。<br>
+    历史数据将按综合得分从高到低排序，同ETF只保留最新一条记录。
+  </div>
+</section>
+
+</div>
+
+<footer class="footer">
+  <strong>⚠️ 免责声明</strong><br>
+  以上分析仅供参考学习，不构成任何投资建议<br>
+  投资有风险，决策需谨慎。过往业绩不代表未来表现。<br>
+  <span style="font-size:11px;">Generated by ETF Investment Analyst · 2026-05-21</span>
+</footer>
+
+<script>
+// Radar Chart
+const ctx = document.getElementById('radarChart').getContext('2d');
+const W = 500, H = 500;
+ctx.clearRect(0, 0, W, H);
+
+const cx = W/2, cy = H/2, R = 180;
+const labels = ['宏观局势', '行业趋势', '估值面', '技术面', '资金面', '趋势面'];
+const scores = [6, 6, 3, 5, 4, 6];
+const weights = [30, 10, 20, 15, 15, 10];
+const maxScore = 10;
+
+// Draw grid
+for (let level = 1; level <= maxScore; level++) {
+  const r = (R * level) / maxScore;
+  ctx.beginPath();
+  for (let i = 0; i < 6; i++) {
+    const angle = (i * 60 - 90) * Math.PI / 180;
+    const x = cx + r * Math.cos(angle);
+    const y = cy + r * Math.sin(angle);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.strokeStyle = level === maxScore ? 'rgba(42,58,74,0.6)' : 'rgba(42,58,74,0.25)';
+  ctx.lineWidth = level === maxScore ? 1 : 0.5;
+  ctx.stroke();
+}
+
+// Draw axes
+for (let i = 0; i < 6; i++) {
+  const angle = (i * 60 - 90) * Math.PI / 180;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy);
+  ctx.lineTo(cx + R * Math.cos(angle), cy + R * Math.sin(angle));
+  ctx.strokeStyle = 'rgba(42,58,74,0.3)';
+  ctx.lineWidth = 0.5;
+  ctx.stroke();
+}
+
+// Draw score area
+ctx.beginPath();
+for (let i = 0; i < 6; i++) {
+  const angle = (i * 60 - 90) * Math.PI / 180;
+  const r = (R * scores[i]) / maxScore;
+  const x = cx + r * Math.cos(angle);
+  const y = cy + r * Math.sin(angle);
+  i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+}
+ctx.closePath();
+const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
+grad.addColorStop(0, 'rgba(255,71,87,0.25)');
+grad.addColorStop(0.6, 'rgba(255,71,87,0.12)');
+grad.addColorStop(1, 'rgba(255,71,87,0.03)');
+ctx.fillStyle = grad;
+ctx.fill();
+ctx.strokeStyle = 'rgba(255,71,87,0.7)';
+ctx.lineWidth = 2;
+ctx.stroke();
+
+// Draw dots
+for (let i = 0; i < 6; i++) {
+  const angle = (i * 60 - 90) * Math.PI / 180;
+  const r = (R * scores[i]) / maxScore;
+  const x = cx + r * Math.cos(angle);
+  const y = cy + r * Math.sin(angle);
+  ctx.beginPath();
+  ctx.arc(x, y, 4, 0, 2 * Math.PI);
+  ctx.fillStyle = '#ff4757';
+  ctx.fill();
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+}
+
+// Draw labels
+ctx.textAlign = 'center';
+ctx.textBaseline = 'middle';
+for (let i = 0; i < 6; i++) {
+  const angle = (i * 60 - 90) * Math.PI / 180;
+  const labelR = R + 28;
+  let x = cx + labelR * Math.cos(angle);
+  let y = cy + labelR * Math.sin(angle);
+
+  ctx.font = '12px "Noto Serif SC", serif';
+  ctx.fillStyle = '#8899aa';
+  ctx.fillText(labels[i], x, y);
+
+  // Score value
+  const sr = R - 22;
+  let sx = cx + sr * Math.cos(angle);
+  let sy = cy + sr * Math.sin(angle);
+  ctx.font = 'bold 14px "JetBrains Mono", monospace';
+  ctx.fillStyle = scores[i] <= 3 ? '#ff4757' : scores[i] >= 8 ? '#2ed573' : '#ffc93c';
+  ctx.fillText(scores[i], sx, sy);
+}
+
+// Center label
+ctx.font = 'bold 11px "Noto Serif SC", serif';
+ctx.fillStyle = 'rgba(136,153,170,0.5)';
+ctx.fillText('综合 4.95', cx, cy + 4);
+</script>
+
+</body>
+</html>

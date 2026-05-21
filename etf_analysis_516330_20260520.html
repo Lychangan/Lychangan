@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETF六维分析报告 — 物联网ETF华泰柏瑞 (516330)</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-primary: #0a0e14;
+  --bg-secondary: #12171f;
+  --bg-card: #181d27;
+  --bg-elevated: #1e2430;
+  --border: #252b36;
+  --border-light: #2d3440;
+  --text-primary: #e8ecf1;
+  --text-secondary: #8b95a5;
+  --text-muted: #565f6e;
+  --accent-green: #00e396;
+  --accent-red: #ff4560;
+  --accent-amber: #feb019;
+  --accent-blue: #00b4d8;
+  --accent-purple: #a78bfa;
+  --accent-cyan: #22d3ee;
+  --accent-teal: #2dd4bf;
+  --gradient-card: linear-gradient(135deg, #181d27 0%, #1a2030 100%);
+  --shadow-card: 0 4px 24px rgba(0,0,0,0.3);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: 'Outfit', -apple-system, sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+.bg-grid {
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(37,43,54,0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37,43,54,0.08) 1px, transparent 1px);
+  background-size: 60px 60px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+  position: relative;
+  z-index: 1;
+}
+
+.hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.hero-left h1 {
+  font-size: 2.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.hero-left .code {
+  font-family: 'DM Mono', monospace;
+  font-size: 1rem;
+  color: var(--text-secondary);
+  background: var(--bg-elevated);
+  padding: 4px 12px;
+  border-radius: 6px;
+  display: inline-block;
+  margin-bottom: 12px;
+}
+
+.hero-left .meta {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hero-left .meta span { display: flex; align-items: center; gap: 6px; }
+.hero-left .meta .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent-cyan); }
+
+.hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.risk-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+}
+
+.risk-medium {
+  background: rgba(254,176,25,0.12);
+  border: 1px solid rgba(254,176,25,0.3);
+  color: var(--accent-amber);
+}
+
+.score-ring {
+  width: 100px;
+  height: 100px;
+  position: relative;
+}
+
+.score-ring svg { transform: rotate(-90deg); }
+.score-ring .score-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.score-ring .score-val { font-size: 2rem; font-weight: 800; line-height: 1; }
+.score-ring .score-label { font-size: 0.7rem; color: var(--text-muted); letter-spacing: 0.05em; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: border-color 0.2s;
+}
+.stat-card:hover { border-color: var(--border-light); }
+.stat-card .stat-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 6px; }
+.stat-card .stat-value { font-size: 1.5rem; font-weight: 700; font-family: 'DM Mono', monospace; }
+.stat-card .stat-sub { font-size: 0.8rem; color: var(--text-secondary); margin-top: 2px; }
+.stat-up { color: var(--accent-green); }
+.stat-down { color: var(--accent-red); }
+
+.section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.section-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.section-header h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.section-header .icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+}
+
+.section-body { padding: 24px; }
+
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+.dimensions-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dim-card {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  padding: 18px;
+  text-align: center;
+  border: 1px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.dim-card:hover { border-color: var(--border-light); }
+
+.dim-card .dim-name {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+  letter-spacing: 0.03em;
+}
+
+.dim-card .dim-score {
+  font-size: 2.4rem;
+  font-weight: 800;
+  font-family: 'DM Mono', monospace;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+
+.dim-card .dim-weight {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+
+.dim-bar-bg {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.dim-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.8s ease;
+}
+
+.score-high { color: var(--accent-green); }
+.score-mid { color: var(--accent-amber); }
+.score-low { color: var(--accent-red); }
+
+.bar-high { background: var(--accent-green); }
+.bar-mid { background: var(--accent-amber); }
+.bar-low { background: var(--accent-red); }
+
+.total-score-box {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  padding: 24px;
+  text-align: center;
+  border: 1px solid var(--border-light);
+}
+
+.total-score-box .total-val {
+  font-size: 3.5rem;
+  font-weight: 800;
+  font-family: 'DM Mono', monospace;
+  line-height: 1;
+}
+
+.total-score-box .total-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.calc-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+}
+
+.calc-row:last-child { font-weight: 600; color: var(--text-primary); font-size: 0.95rem; border-bottom: none; padding-top: 10px; }
+.calc-row .calc-val { font-family: 'DM Mono', monospace; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+
+thead th {
+  text-align: left;
+  padding: 10px 12px;
+  color: var(--text-muted);
+  font-weight: 500;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+.mono { font-family: 'DM Mono', monospace; }
+
+.chart-area {
+  width: 100%;
+  height: 280px;
+  position: relative;
+}
+
+.chart-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 220px;
+  padding: 0 4px;
+  gap: 4px;
+}
+
+.chart-bar-group {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.chart-bar {
+  width: 100%;
+  max-width: 32px;
+  border-radius: 4px 4px 0 0;
+  background: linear-gradient(180deg, var(--accent-blue) 0%, rgba(0,180,216,0.3) 100%);
+  transition: height 0.5s ease;
+  position: relative;
+}
+
+.chart-bar:hover {
+  background: linear-gradient(180deg, var(--accent-cyan) 0%, rgba(34,211,238,0.4) 100%);
+}
+
+.chart-label {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  margin-top: 6px;
+  font-family: 'DM Mono', monospace;
+  transform: rotate(-30deg);
+  transform-origin: top left;
+  white-space: nowrap;
+}
+
+.chart-val {
+  font-size: 0.6rem;
+  color: var(--text-secondary);
+  font-family: 'DM Mono', monospace;
+  margin-bottom: 4px;
+}
+
+.chart-y-axis {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-right: 8px;
+}
+
+.chart-y-label {
+  font-size: 0.6rem;
+  color: var(--text-muted);
+  font-family: 'DM Mono', monospace;
+}
+
+.signal-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+}
+
+.signal-divergence {
+  background: rgba(254,176,25,0.08);
+  border: 1px solid rgba(254,176,25,0.2);
+}
+
+.signal-icon {
+  font-size: 1.8rem;
+  flex-shrink: 0;
+}
+
+.advice-box {
+  background: linear-gradient(135deg, rgba(0,180,216,0.06), rgba(167,139,250,0.06));
+  border: 1px solid rgba(0,180,216,0.2);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-top: 16px;
+}
+
+.advice-box h3 {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--accent-cyan);
+  margin-bottom: 12px;
+}
+
+.advice-box ul {
+  list-style: none;
+  padding: 0;
+}
+
+.advice-box li {
+  padding: 6px 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.advice-box li::before {
+  content: '▸';
+  color: var(--accent-cyan);
+  flex-shrink: 0;
+}
+
+.filter-rules {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.filter-rule {
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  font-size: 0.85rem;
+  border-left: 3px solid var(--border);
+}
+
+.filter-rule.pass { border-left-color: var(--accent-green); }
+.filter-rule .rule-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
+.filter-rule .rule-status { font-weight: 600; font-size: 0.8rem; }
+.filter-rule .pass .rule-status { color: var(--accent-green); }
+
+.footer {
+  text-align: center;
+  padding: 32px 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  border-top: 1px solid var(--border);
+  margin-top: 40px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+}
+
+.tag-green { background: rgba(0,227,150,0.1); color: var(--accent-green); }
+.tag-red { background: rgba(255,69,96,0.1); color: var(--accent-red); }
+.tag-amber { background: rgba(254,176,25,0.1); color: var(--accent-amber); }
+
+@media (max-width: 900px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .two-col { grid-template-columns: 1fr; }
+  .dimensions-grid { grid-template-columns: repeat(2, 1fr); }
+  .hero { flex-direction: column; }
+  .hero-right { align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+
+<div class="container">
+
+  <div class="hero">
+    <div class="hero-left">
+      <span class="code">516330.SH</span>
+      <h1>物联网ETF华泰柏瑞</h1>
+      <div class="meta">
+        <span><span class="dot"></span>华泰柏瑞中证物联网主题ETF</span>
+        <span>跟踪：CS物联网 (930712)</span>
+        <span>行业ETF · 物联网/科技</span>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="risk-badge risk-medium">🟡 中等风险</div>
+      <div class="score-ring">
+        <svg width="100" height="100" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#252b36" stroke-width="6"/>
+          <circle cx="50" cy="50" r="42" fill="none" stroke="#feb019" stroke-width="6"
+            stroke-dasharray="264" stroke-dashoffset="99" stroke-linecap="round"/>
+        </svg>
+        <div class="score-text">
+          <span class="score-val" style="color:#feb019">6.3</span>
+          <span class="score-label">综合评分</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">最新净值</div>
+      <div class="stat-value">1.7261</div>
+      <div class="stat-sub">2026-05-14</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">近1月回报</div>
+      <div class="stat-value stat-up">+21.26%</div>
+      <div class="stat-sub">强势上涨</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">近1年回报</div>
+      <div class="stat-value stat-up">+66.82%</div>
+      <div class="stat-sub">大幅跑赢同类</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">基金规模</div>
+      <div class="stat-value" style="color:var(--accent-red)">1,055万</div>
+      <div class="stat-sub">流动性偏低</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="icon" style="background:rgba(0,180,216,0.12)">📊</div>
+      <h2>六维评分 · 行业ETF权重</h2>
+    </div>
+    <div class="section-body">
+      <div class="dimensions-grid">
+        <div class="dim-card">
+          <div class="dim-name">宏观局势</div>
+          <div class="dim-score score-mid">7.0</div>
+          <div class="dim-weight">权重 15%</div>
+          <div class="dim-bar-bg"><div class="dim-bar-fill bar-mid" style="width:70%"></div></div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-name">行业趋势</div>
+          <div class="dim-score score-high">9.0</div>
+          <div class="dim-weight">权重 35%</div>
+          <div class="dim-bar-bg"><div class="dim-bar-fill bar-high" style="width:90%"></div></div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-name">估值面</div>
+          <div class="dim-score score-low">2.0</div>
+          <div class="dim-weight">权重 20%</div>
+          <div class="dim-bar-bg"><div class="dim-bar-fill bar-low" style="width:20%"></div></div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-name">技术面</div>
+          <div class="dim-score score-mid">7.0</div>
+          <div class="dim-weight">权重 15%</div>
+          <div class="dim-bar-bg"><div class="dim-bar-fill bar-mid" style="width:70%"></div></div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-name">资金面</div>
+          <div class="dim-score score-low">2.0</div>
+          <div class="dim-weight">权重 10%</div>
+          <div class="dim-bar-bg"><div class="dim-bar-fill bar-low" style="width:20%"></div></div>
+        </div>
+        <div class="dim-card">
+          <div class="dim-name">趋势面</div>
+          <div class="dim-score score-high">8.0</div>
+          <div class="dim-weight">权重 5%</div>
+          <div class="dim-bar-bg"><div class="dim-bar-fill bar-high" style="width:80%"></div></div>
+        </div>
+      </div>
+
+      <div class="total-score-box">
+        <div class="calc-row"><span>宏观 7.0 × 15%</span><span class="calc-val">= 1.05</span></div>
+        <div class="calc-row"><span>行业 9.0 × 35%</span><span class="calc-val">= 3.15</span></div>
+        <div class="calc-row"><span>估值 2.0 × 20%</span><span class="calc-val">= 0.40</span></div>
+        <div class="calc-row"><span>技术 7.0 × 15%</span><span class="calc-val">= 1.05</span></div>
+        <div class="calc-row"><span>资金 2.0 × 10%</span><span class="calc-val">= 0.20</span></div>
+        <div class="calc-row"><span>趋势 8.0 × 5%</span><span class="calc-val">= 0.40</span></div>
+        <div class="calc-row"><span>加权综合得分</span><span class="calc-val" style="color:#feb019">6.25 / 10</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="section">
+      <div class="section-header">
+        <div class="icon" style="background:rgba(0,227,150,0.12)">📈</div>
+        <h2>近期净值走势</h2>
+      </div>
+      <div class="section-body">
+        <div class="chart-area">
+          <div class="chart-bars">
+            <div class="chart-bar-group">
+              <div class="chart-val">1.49</div>
+              <div class="chart-bar" style="height: 18px;"></div>
+              <div class="chart-label">4/14</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-val">1.51</div>
+              <div class="chart-bar" style="height: 24px;"></div>
+              <div class="chart-label">4/16</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-val">1.52</div>
+              <div class="chart-bar" style="height: 28px;"></div>
+              <div class="chart-label">4/17</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-val">1.55</div>
+              <div class="chart-bar" style="height: 36px;"></div>
+              <div class="chart-label">4/20</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-val">1.56</div>
+              <div class="chart-bar" style="height: 40px;"></div>
+              <div class="chart-label">4/24</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-val">1.57</div>
+              <div class="chart-bar" style="height: 44px;"></div>
+              <div class="chart-label">4/28</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-val">1.60</div>
+              <div class="chart-bar" style="height: 50px;"></div>
+              <div class="chart-label">4/30</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-val">1.63</div>
+              <div class="chart-bar" style="height: 64px;"></div>
+              <div class="chart-label">5/06</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-val">1.66</div>
+              <div class="chart-bar" style="height: 80px;"></div>
+              <div class="chart-label">5/08</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-val">1.73</div>
+              <div class="chart-bar" style="height: 118px;"></div>
+              <div class="chart-label">5/11</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-val">1.77</div>
+              <div class="chart-bar" style="height: 140px;"></div>
+              <div class="chart-label">5/13</div>
+            </div>
+            <div class="chart-bar-group">
+              <div class="chart-val">1.73</div>
+              <div class="chart-bar" style="height: 118px;"></div>
+              <div class="chart-label">5/14</div>
+            </div>
+          </div>
+        </div>
+        <div style="text-align:center;margin-top:8px;">
+          <span class="tag tag-green">4月中旬以来 +15.8%</span>
+          <span style="margin-left:8px;font-size:0.75rem;color:var(--text-muted)">数据截至 2026-05-14</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-header">
+        <div class="icon" style="background:rgba(167,139,250,0.12)">📋</div>
+        <h2>估值透视</h2>
+      </div>
+      <div class="section-body">
+        <div style="display:flex;gap:24px;flex-wrap:wrap;">
+          <div style="flex:1;min-width:140px;text-align:center;padding:16px;background:var(--bg-elevated);border-radius:var(--radius-sm);">
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">PE-TTM</div>
+            <div style="font-size:1.8rem;font-weight:700;font-family:'DM Mono',monospace;color:var(--accent-red);">~37x</div>
+            <div style="font-size:0.75rem;color:var(--text-secondary);">历史分位</div>
+            <div style="font-size:1.2rem;font-weight:700;color:var(--accent-red);">~80%+</div>
+            <span class="tag tag-red" style="margin-top:8px;">偏高估</span>
+          </div>
+          <div style="flex:1;min-width:140px;text-align:center;padding:16px;background:var(--bg-elevated);border-radius:var(--radius-sm);">
+            <div style="font-size:0.75rem;color:var(--text-muted);margin-bottom:4px;">PB</div>
+            <div style="font-size:1.8rem;font-weight:700;font-family:'DM Mono',monospace;color:var(--accent-red);">4.62x</div>
+            <div style="font-size:0.75rem;color:var(--text-secondary);">历史分位</div>
+            <div style="font-size:1.2rem;font-weight:700;color:var(--accent-red);">76.9%</div>
+            <span class="tag tag-red" style="margin-top:8px;">偏高估</span>
+          </div>
+        </div>
+        <div style="margin-top:16px;padding:12px;background:rgba(255,69,96,0.06);border-radius:var(--radius-sm);border-left:3px solid var(--accent-red);">
+          <div style="font-size:0.8rem;color:var(--text-secondary);">
+            2024年PE仅29.69x（28.96%分位）→ 当前已大幅抬升，经历近一年约67%的上涨后，估值安全边际明显收窄。
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="icon" style="background:rgba(45,212,191,0.12)">🏢</div>
+      <h2>前十大持仓 (2026Q1)</h2>
+    </div>
+    <div class="section-body" style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>股票代码</th><th>股票名称</th><th>持有市值</th><th>占净值比</th><th>所属板块</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>1</td><td class="mono">300308</td><td>中际旭创</td><td>96.80万</td><td><span class="tag tag-green">10.26%</span></td><td>AI光模块</td></tr>
+          <tr><td>2</td><td class="mono">002475</td><td>立讯精密</td><td>82.70万</td><td><span class="tag tag-green">8.77%</span></td><td>消费电子</td></tr>
+          <tr><td>3</td><td class="mono">603986</td><td>兆易创新</td><td>55.72万</td><td>5.91%</td><td>存储芯片</td></tr>
+          <tr><td>4</td><td class="mono">300124</td><td>汇川技术</td><td>47.01万</td><td>4.98%</td><td>工业自动化</td></tr>
+          <tr><td>5</td><td class="mono">000333</td><td>美的集团</td><td>45.97万</td><td>4.87%</td><td>智能家居</td></tr>
+          <tr><td>6</td><td class="mono">002415</td><td>海康威视</td><td>41.47万</td><td>4.40%</td><td>智能安防</td></tr>
+          <tr><td>7</td><td class="mono">000988</td><td>华工科技</td><td>39.33万</td><td>4.17%</td><td>激光/传感器</td></tr>
+          <tr><td>8</td><td class="mono">000063</td><td>中兴通讯</td><td>38.93万</td><td>4.13%</td><td>通信设备</td></tr>
+          <tr><td>9</td><td class="mono">002230</td><td>科大讯飞</td><td>38.82万</td><td>4.12%</td><td>AI应用</td></tr>
+          <tr><td>10</td><td class="mono">603501</td><td>豪威集团</td><td>30.39万</td><td>3.22%</td><td>CIS芯片</td></tr>
+        </tbody>
+      </table>
+      <div style="margin-top:12px;font-size:0.8rem;color:var(--text-secondary);">
+        前十大持仓合计占比约 <strong>54.83%</strong>，覆盖AI算力、消费电子、半导体、工业自动化、智能家居、安防、通信等物联网全产业链。
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="icon" style="background:rgba(0,180,216,0.12)">🌐</div>
+      <h2>宏观与行业分析</h2>
+    </div>
+    <div class="section-body">
+      <div class="two-col">
+        <div>
+          <h3 style="font-size:0.9rem;color:var(--accent-blue);margin-bottom:12px;">宏观局势 · 中性偏顺风</h3>
+          <div style="font-size:0.85rem;color:var(--text-secondary);line-height:1.8;">
+            <div>✅ Q1 GDP +5%，超预期开局</div>
+            <div>✅ 适度宽松货币政策，M2 +8.5%</div>
+            <div>✅ 社融成本历史低位（企业贷~3.1%）</div>
+            <div>✅ 科技贷款+13.7%，数字经济贷款+22.4%</div>
+            <div>✅ 人民币汇率稳定，小幅升值</div>
+            <div style="margin-top:8px;">⚠️ 全球经济动能偏弱</div>
+            <div>⚠️ 地缘政治风险上升</div>
+            <div>⚠️ 输入型通胀压力</div>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:0.9rem;color:var(--accent-green);margin-bottom:12px;">行业趋势 · 强顺风 🔥</h3>
+          <div style="font-size:0.85rem;color:var(--text-secondary);line-height:1.8;">
+            <div>✅ 九部门联合印发行动方案（2026-2028）</div>
+            <div>✅ 目标：2028年IoT核心产业 > 3.5万亿</div>
+            <div>✅ 终端连接数目标百亿级</div>
+            <div>✅ 物联网+AI融合，"万物互联→泛在智联"</div>
+            <div>✅ 卫星物联网进入规模化商用</div>
+            <div>✅ 终端用户5年增长2.5倍（11亿→29亿）</div>
+            <div style="margin-top:8px;padding:10px;background:rgba(0,227,150,0.06);border-radius:6px;border-left:3px solid var(--accent-green);">
+              <strong>核心催化剂</strong>："加快发展物联网"写入二十大报告，九部门政策是近年最强产业支持信号。
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="icon" style="background:rgba(254,176,25,0.12)">⚡</div>
+      <h2>信号判定与过滤规则</h2>
+    </div>
+    <div class="section-body">
+      <div class="signal-box signal-divergence">
+        <div class="signal-icon">🟡</div>
+        <div>
+          <div style="font-weight:600;font-size:0.95rem;margin-bottom:4px;">分歧信号 — 方向层强势，赔率层偏贵</div>
+          <div style="font-size:0.85rem;color:var(--text-secondary);">
+            方向层（宏观7+行业9）强正向 · 赔率层（估值2）偏贵 · 时机层（技术7+资金2）混合信号 · 趋势层（趋势8）正向。<br>
+            行业逻辑清晰但估值已不便宜，资金面疲弱进一步削弱短期确定性。
+          </div>
+        </div>
+      </div>
+      <div class="filter-rules">
+        <div class="filter-rule pass">
+          <div class="rule-label">过滤规则 1</div>
+          <div>宏观 ≤ 3 禁止做多</div>
+          <div class="rule-status" style="color:var(--accent-green);">✅ 宏观=7 → 无限制</div>
+        </div>
+        <div class="filter-rule pass">
+          <div class="rule-label">过滤规则 2</div>
+          <div>行业 ≤ 3 禁止新建仓</div>
+          <div class="rule-status" style="color:var(--accent-green);">✅ 行业=9 → 无限制</div>
+        </div>
+        <div class="filter-rule" style="border-left-color:var(--accent-amber);">
+          <div class="rule-label">积极条件检查</div>
+          <div>宏观≥8 且 行业≥7 → 积极建议</div>
+          <div class="rule-status" style="color:var(--accent-amber);">⚠️ 宏观=7<8 → 不触发</div>
+        </div>
+        <div class="filter-rule pass">
+          <div class="rule-label">环境判定</div>
+          <div>操作建议需注明顺风/逆风</div>
+          <div class="rule-status" style="color:var(--accent-green);">宏观：顺风 · 行业：强顺风</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="advice-box">
+    <h3>📌 综合操作建议</h3>
+    <ul>
+      <li><strong>整体策略：轻仓持有，逢回调加仓，不宜追高。</strong>行业处于强顺风周期但短期估值偏高。</li>
+      <li><strong>中长期逻辑清晰：</strong>物联网受益于AI融合、九部门政策强力推动（2026-2028行动方案）、卫星物联网商用化，行业景气度极高，中长期确定性较强。</li>
+      <li><strong>短期估值偏高：</strong>PE处于历史80%+分位，经历近期大涨后安全边际不足，追高风险较大。建议等待回调至MA20（约1.59元）附近再考虑加仓。</li>
+      <li><strong>资金面是软肋：</strong>基金规模从成立2.46亿缩至仅1055万，流动性极差。建议关注同类中规模更大、费率更低的易方达物联网ETF（159895，管理费仅0.15%，规模1.1亿）作为替代。</li>
+      <li><strong>宏观环境整体有利：</strong>适度宽松货币政策+科技信贷高增长，为科技板块提供良好宏观环境。物联网作为政策重点支持方向，中长期受益确定性高。</li>
+      <li><strong>仓位建议：</strong>当前仓位可持有；新建仓位建议等待技术性回调后分批布局，目标区间1.55-1.60元。</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    <div style="margin-bottom:8px;">ETF六维投资分析报告 · 物联网ETF华泰柏瑞 (516330)</div>
+    <div>分析日期：2026-05-20 · 数据来源：东方财富、同花顺、理杏仁、证券之星、新华社、工信部</div>
+    <div style="margin-top:4px;color:var(--accent-red);">⚠️ 本报告仅供参考，不构成投资建议。投资有风险，入市需谨慎。</div>
+  </div>
+
+</div>
+
+<script>
+document.querySelectorAll('.chart-bar').forEach(bar => {
+  const targetHeight = bar.style.height;
+  bar.style.height = '0px';
+  setTimeout(() => { bar.style.height = targetHeight; }, 100);
+});
+</script>
+
+</body>
+</html>

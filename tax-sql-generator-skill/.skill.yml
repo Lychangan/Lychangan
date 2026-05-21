@@ -1,0 +1,53 @@
+name: tax-sql-generator
+description: |
+  税务系统大数据平台 SQL 代码生成 Skill。
+  根据用户描述的报表需求，结合税务数据字典、宽表字典和常用脚本示例，
+  生成复杂嵌套的 Hive SQL 查询语句，并附带详细的说明文档。
+  
+  核心能力：
+  - 自主查询数据字典（库名、表名、字段名）
+  - 脚本匹配推荐（优先复用已确认脚本）
+  - 自主迭代学习（记住用户纠正）
+  - 生成后确认机制
+version: 1.0.0
+author: Tax Data Platform Team
+
+# 技能配置
+config:
+  # 数据源
+  dictionaries:
+    - path: .data/dictionary/核心征管系统常用数据字典.csv
+      type: core
+      description: 核心征管系统数据字典
+    - path: .data/dictionary/常用宽表数据字典.csv
+      type: wide
+      description: 宽表数据字典
+    - path: .data/examples/常用脚本.csv
+      type: examples
+      description: 常用脚本示例
+  
+  # 学习存储
+  learning:
+    memory: .data/learning/memory.md
+    reusable_scripts: .data/learning/reusable_scripts.md
+  
+  # 模板
+  templates:
+    sql: templates/sql_template.md
+
+# 安装要求
+requirements:
+  python: ">=3.6"
+  encoding: "utf-8"
+
+# 使用说明
+usage:
+  trigger_keywords:
+    - 生成SQL
+    - 税务报表
+    - 查询脚本
+    - 统计
+  examples:
+    - 查询2024年1月至12月某地区增值税纳税人的申报情况
+    - 统计近5年注销纳税人的数量和行业分布
+    - 生成某行业企业所得税税负分析报告

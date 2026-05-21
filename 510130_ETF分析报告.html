@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>510130 上证中盘ETF易方达 - 六维投资分析报告</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=Noto+Sans+SC:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-deep: #0a0e17;
+  --bg-card: #111827;
+  --bg-card-hover: #1a2332;
+  --gold: #d4a853;
+  --gold-light: #f0d68a;
+  --gold-glow: rgba(212, 168, 83, 0.15);
+  --accent-green: #34d399;
+  --accent-red: #f87171;
+  --accent-yellow: #fbbf24;
+  --text-primary: #f3f4f6;
+  --text-secondary: #9ca3af;
+  --text-muted: #6b7280;
+  --border-subtle: rgba(212, 168, 83, 0.12);
+  --radar-bg: rgba(212, 168, 83, 0.04);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Noto Sans SC', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.bg-particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(212, 168, 83, 0.04) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 80%, rgba(52, 211, 153, 0.03) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(212, 168, 83, 0.02) 0%, transparent 70%);
+}
+
+.container {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+/* Header */
+.header {
+  padding: 40px 0 32px;
+  border-bottom: 1px solid var(--border-subtle);
+  margin-bottom: 40px;
+}
+.header-badge {
+  display: inline-block;
+  padding: 4px 14px;
+  border: 1px solid var(--gold);
+  border-radius: 20px;
+  font-size: 11px;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+.header h1 {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 36px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+.header h1 span { color: var(--gold); }
+.header-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 28px;
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.header-sub strong { color: var(--text-primary); font-weight: 500; }
+
+/* Section Title */
+.section-title {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid var(--gold);
+  display: inline-block;
+}
+.section-title .num {
+  display: inline-block;
+  width: 28px; height: 28px;
+  line-height: 28px;
+  text-align: center;
+  background: var(--gold);
+  color: var(--bg-deep);
+  font-size: 13px;
+  border-radius: 50%;
+  margin-right: 10px;
+  font-weight: 700;
+}
+
+/* ★ Main Operation Card */
+.op-card {
+  background: linear-gradient(135deg, rgba(212, 168, 83, 0.08), rgba(212, 168, 83, 0.02));
+  border: 1px solid rgba(212, 168, 83, 0.2);
+  border-radius: 16px;
+  padding: 32px;
+  margin-bottom: 40px;
+}
+.op-card .star-label {
+  font-family: 'Noto Serif SC', serif;
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--gold);
+  margin-bottom: 20px;
+}
+.op-verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 20px;
+  border-radius: 8px;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+.op-verdict.yellow {
+  background: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  color: var(--accent-yellow);
+}
+.op-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+.op-item {
+  background: rgba(0,0,0,0.25);
+  border-radius: 10px;
+  padding: 16px;
+}
+.op-item .label { font-size: 11px; color: var(--text-muted); letter-spacing: 0.1em; margin-bottom: 4px; text-transform: uppercase; }
+.op-item .value { font-size: 15px; font-weight: 500; }
+.op-item .value .highlight { color: var(--gold); font-weight: 600; }
+.op-item .value .green { color: var(--accent-green); }
+.op-item .value .red { color: var(--accent-red); }
+
+/* Tables */
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  margin: 16px 0 32px;
+}
+.data-table th {
+  text-align: left;
+  padding: 10px 12px;
+  background: rgba(212, 168, 83, 0.08);
+  color: var(--gold-light);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  border-bottom: 1px solid var(--border-subtle);
+}
+.data-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  color: var(--text-secondary);
+}
+.data-table td:first-child { color: var(--text-primary); font-weight: 500; }
+.data-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+/* Score Grid */
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+  margin: 20px 0;
+}
+.score-card {
+  text-align: center;
+  padding: 20px 12px;
+  background: var(--bg-card);
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.04);
+  transition: all 0.3s;
+}
+.score-card:hover {
+  background: var(--bg-card-hover);
+  border-color: rgba(212, 168, 83, 0.15);
+  transform: translateY(-2px);
+}
+.score-card .dim-name {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  letter-spacing: 0.05em;
+}
+.score-card .dim-score {
+  font-family: 'DM Mono', monospace;
+  font-size: 32px;
+  font-weight: 500;
+  color: var(--gold);
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.score-card .dim-weight {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.score-total {
+  text-align: center;
+  padding: 28px 20px;
+  background: linear-gradient(135deg, rgba(212, 168, 83, 0.10), rgba(212, 168, 83, 0.03));
+  border: 1px solid rgba(212, 168, 83, 0.2);
+  border-radius: 12px;
+  margin-top: 14px;
+}
+.score-total .label { font-size: 12px; color: var(--text-muted); letter-spacing: 0.1em; }
+.score-total .value { font-family: 'DM Mono', monospace; font-size: 42px; font-weight: 500; color: var(--gold); line-height: 1.2; }
+.score-total .risk-badge {
+  display: inline-block;
+  padding: 4px 16px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+.risk-yellow { background: rgba(251, 191, 36, 0.15); color: var(--accent-yellow); border: 1px solid rgba(251, 191, 36, 0.2); }
+
+/* Radar Chart */
+.radar-wrapper {
+  max-width: 400px;
+  margin: 20px auto;
+}
+
+/* Info Cards */
+.info-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255,255,255,0.03);
+}
+.info-card h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold-light);
+  margin-bottom: 8px;
+}
+.info-card p, .info-card li {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+.info-card ul { list-style: none; padding: 0; }
+.info-card ul li::before { content: '— '; color: var(--text-muted); }
+
+/* Risk Warning */
+.risk-warning {
+  background: rgba(248, 113, 113, 0.06);
+  border: 1px solid rgba(248, 113, 113, 0.15);
+  border-radius: 12px;
+  padding: 20px 24px;
+  margin-top: 32px;
+}
+.risk-warning h4 { color: var(--accent-red); font-size: 14px; margin-bottom: 6px; }
+.risk-warning p { font-size: 12px; color: var(--text-secondary); line-height: 1.7; }
+
+/* Holding tags */
+.tag-group { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.tag {
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-size: 11px;
+  background: rgba(255,255,255,0.04);
+  color: var(--text-secondary);
+  border: 1px solid rgba(255,255,255,0.06);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .header h1 { font-size: 26px; }
+  .op-card { padding: 20px; }
+  .op-grid { grid-template-columns: 1fr; }
+  .score-grid { grid-template-columns: repeat(2, 1fr); }
+  .container { padding: 16px 12px 40px; }
+  .score-total .value { font-size: 32px; }
+}
+
+/* Animations */
+.animate-in {
+  opacity: 0;
+  transform: translateY(20px);
+  animation: fadeUp 0.6s ease forwards;
+}
+@keyframes fadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+.delay-1 { animation-delay: 0.1s; }
+.delay-2 { animation-delay: 0.2s; }
+.delay-3 { animation-delay: 0.3s; }
+.delay-4 { animation-delay: 0.4s; }
+.delay-5 { animation-delay: 0.5s; }
+</style>
+</head>
+<body>
+<div class="bg-particles"></div>
+
+<div class="container">
+
+<!-- Header -->
+<header class="header animate-in">
+  <div class="header-badge">ETF SIX-DIMENSION ANALYSIS</div>
+  <h1><span>510130</span> 上证中盘ETF易方达</h1>
+  <div class="header-sub">
+    <span>跟踪指数：<strong>上证中盘指数（000044.SH）</strong></span>
+    <span>类型：<strong>宽基ETF</strong></span>
+    <span>管理人：<strong>易方达基金</strong></span>
+    <span>成立日：<strong>2010-03-29</strong></span>
+    <span>规模：<strong>2.38亿元</strong></span>
+    <span>管理费：<strong>0.15%</strong></span>
+  </div>
+</header>
+
+<!-- ★ 综合操作建议 -->
+<section class="animate-in delay-1">
+  <div class="section-title"><span class="num">★</span>综合操作建议</div>
+  <div class="op-card">
+    <div class="star-label">当前操作策略</div>
+    <div class="op-verdict yellow">🟡 观望为主 · 轻仓持有</div>
+    <p style="font-size:13px;color:var(--text-secondary);line-height:1.8;margin-bottom:16px;">
+      信号类型：<strong style="color:var(--accent-yellow);">🟡 分歧信号</strong> —
+      方向层（宏观中性+估值合理+行业中性）中性偏多，
+      但时机层（技术面短期震荡）偏谨慎，
+      资金面温和流入提供支撑。
+      当前位置不宜追高，等待回调建仓。
+    </p>
+
+    <h4 style="color:var(--gold-light);font-size:14px;margin-bottom:12px;">具体价位操作方案</h4>
+    <div class="op-grid">
+      <div class="op-item">
+        <div class="label">现有持仓</div>
+        <div class="value">维持仓位 · 区间 <span class="highlight">7.40-7.55</span></div>
+      </div>
+      <div class="op-item">
+        <div class="label">初次建仓（观望）</div>
+        <div class="value">仓位 <span class="highlight">10%-15%</span> · 区间 <span class="highlight">7.00-7.20</span></div>
+      </div>
+      <div class="op-item">
+        <div class="label">首次加仓</div>
+        <div class="value">加仓 <span class="highlight">10%-15%</span> · 区间 <span class="highlight">6.70-6.90</span></div>
+      </div>
+      <div class="op-item">
+        <div class="label">第二次加仓</div>
+        <div class="value">再加 <span class="highlight">10%</span> · 区间 <span class="highlight">6.30-6.50</span></div>
+      </div>
+      <div class="op-item">
+        <div class="label">减仓信号</div>
+        <div class="value">跌破 <span class="red">6.80</span> → 减至半仓</div>
+      </div>
+      <div class="op-item">
+        <div class="label">止损线</div>
+        <div class="value">跌破 <span class="red">6.30</span> → 清仓离场</div>
+      </div>
+      <div class="op-item">
+        <div class="label">止盈目标一</div>
+        <div class="value"><span class="green">8.00-8.20</span> → 减至半仓</div>
+      </div>
+      <div class="op-item">
+        <div class="label">止盈目标二</div>
+        <div class="value"><span class="green">8.50以上</span> → 逐步清仓</div>
+      </div>
+    </div>
+
+    <h4 style="color:var(--gold-light);font-size:14px;margin:20px 0 12px;">分批建仓计划（3批）</h4>
+    <table class="data-table">
+      <thead><tr><th>批次</th><th>触发条件</th><th>仓位</th><th>累计仓位</th></tr></thead>
+      <tbody>
+        <tr><td>第1批</td><td>回调至 7.00-7.20 区间</td><td>10%-15%</td><td>10%-15%</td></tr>
+        <tr><td>第2批</td><td>确认 6.70-6.90 支撑有效</td><td>10%-15%</td><td>20%-30%</td></tr>
+        <tr><td>第3批</td><td>放量突破 7.60 确认趋势</td><td>10%</td><td>30%-40%</td></tr>
+      </tbody>
+    </table>
+
+    <div style="font-size:12px;color:var(--text-muted);border-top:1px solid var(--border-subtle);padding-top:14px;margin-top:8px;">
+      ⚠️ 环境提示：当前宏观环境为中性偏顺风，行业环境为中性，未触发硬性过滤规则，但不宜激进重仓。
+    </div>
+  </div>
+</section>
+
+<!-- 数据概览 -->
+<section class="animate-in delay-2" style="margin-top:40px;">
+  <div class="section-title"><span class="num">1</span>数据概览</div>
+
+  <table class="data-table">
+    <thead><tr><th>指标</th><th>数据</th><th>指标</th><th>数据</th></tr></thead>
+    <tbody>
+      <tr><td>最新净值（05-19）</td><td>7.5230 (+1.08%)</td><td>午盘价（05-20）</td><td>7.484 (-0.31%)</td></tr>
+      <tr><td>近1周涨幅</td><td>+0.47%</td><td>近1月涨幅</td><td>-0.5%</td></tr>
+      <tr><td>近3月涨幅</td><td>+1.05%</td><td>近1年涨幅</td><td>+24.83%</td></tr>
+      <tr><td>近3年涨幅</td><td>+33.74%</td><td>累计净值</td><td>2.5574</td></tr>
+      <tr><td>最新份额</td><td>3348.51万份</td><td>基金规模</td><td>2.38亿元</td></tr>
+      <tr><td>跟踪指数PE</td><td>13.24</td><td>52周高/低</td><td>4859 / 2807</td></tr>
+    </tbody>
+  </table>
+
+  <div class="info-card">
+    <h4>十大重仓股（截至2026-03-31）</h4>
+    <div class="tag-group">
+      <span class="tag">工业富联 3.38%</span>
+      <span class="tag">江苏银行 2.65%</span>
+      <span class="tag">兆易创新 2.63%</span>
+      <span class="tag">浦发银行 2.24%</span>
+      <span class="tag">特变电工 2.21%</span>
+      <span class="tag">华泰证券 1.72%</span>
+      <span class="tag">上海银行 1.63%</span>
+      <span class="tag">中国海油 1.58%</span>
+      <span class="tag">民生银行 1.55%</span>
+      <span class="tag">福耀玻璃 1.51%</span>
+    </div>
+    <p style="margin-top:6px;">持仓特征：银行金融约30%，工业制造+科技约30%，能源资源约15%，持仓分散均衡。</p>
+  </div>
+</section>
+
+<!-- 宏观局势 -->
+<section class="animate-in delay-2" style="margin-top:40px;">
+  <div class="section-title"><span class="num">2</span>宏观局势快评</div>
+  <div class="info-card">
+    <h4>评分：6/10 ⚖️ 中性偏正面</h4>
+    <ul>
+      <li>国内经济复苏态势明确，消费、制造业稳步回暖</li>
+      <li>资本市场改革持续深化，流动性保持合理充裕</li>
+      <li>A股5月呈现震荡调整格局，上证指数在4135-4200区间运行</li>
+      <li>外围地缘扰动缓和，全球资金回流新兴市场</li>
+      <li>中国股票基金近1月获约246亿美元净流入（高盛数据）</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 行业趋势 -->
+<section class="animate-in delay-3" style="margin-top:40px;">
+  <div class="section-title"><span class="num">3</span>行业趋势研判</div>
+  <div class="info-card">
+    <h4>评分：6/10 ⚖️ 中性</h4>
+    <ul>
+      <li>银行金融板块（浦发银行、江苏银行等）受益于高股息防御逻辑，表现稳健</li>
+      <li>工业制造（工业富联、特变电工）受益于AI算力与电力设备需求增长</li>
+      <li>半导体（兆易创新）处于分化调整阶段，长期逻辑清晰</li>
+      <li>能源资源（中国海油）受益于大宗商品高位运行</li>
+      <li>整体结构均衡，无明显行业性风险，但缺乏爆发性增长主线</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 六维评分 -->
+<section class="animate-in delay-4" style="margin-top:40px;">
+  <div class="section-title"><span class="num">4</span>六维综合评分</div>
+
+  <div class="score-grid">
+    <div class="score-card"><div class="dim-name">宏观局势</div><div class="dim-score">6</div><div class="dim-weight">权重 30%</div></div>
+    <div class="score-card"><div class="dim-name">行业趋势</div><div class="dim-score">6</div><div class="dim-weight">权重 10%</div></div>
+    <div class="score-card"><div class="dim-name">估值面</div><div class="dim-score">6</div><div class="dim-weight">权重 20%</div></div>
+    <div class="score-card"><div class="dim-name">技术面</div><div class="dim-score">6</div><div class="dim-weight">权重 15%</div></div>
+    <div class="score-card"><div class="dim-name">资金面</div><div class="dim-score">7</div><div class="dim-weight">权重 15%</div></div>
+    <div class="score-card"><div class="dim-name">趋势面</div><div class="dim-score">6</div><div class="dim-weight">权重 10%</div></div>
+  </div>
+
+  <div class="score-total">
+    <div class="label">综合加权得分</div>
+    <div class="value">6.15</div>
+    <div class="risk-badge risk-yellow">🟡 中等风险</div>
+  </div>
+
+  <!-- Radar Chart (SVG) -->
+  <div class="radar-wrapper">
+    <svg viewBox="0 0 300 300" style="width:100%;height:auto;">
+      <defs>
+        <radialGradient id="radarFill" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="rgba(212,168,83,0.20)"/>
+          <stop offset="100%" stop-color="rgba(212,168,83,0.02)"/>
+        </radialGradient>
+        <filter id="radarGlow">
+          <feGaussianBlur stdDeviation="1.5" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <!-- Grid rings -->
+      <circle cx="150" cy="150" r="20" fill="none" stroke="rgba(212,168,83,0.08)"/>
+      <circle cx="150" cy="150" r="50" fill="none" stroke="rgba(212,168,83,0.08)"/>
+      <circle cx="150" cy="150" r="80" fill="none" stroke="rgba(212,168,83,0.08)"/>
+      <circle cx="150" cy="150" r="110" fill="none" stroke="rgba(212,168,83,0.08)"/>
+      <!-- Axes -->
+      <line x1="150" y1="150" x2="150" y2="30" stroke="rgba(212,168,83,0.15)" stroke-dasharray="3,3"/>
+      <line x1="150" y1="150" x2="254" y2="110" stroke="rgba(212,168,83,0.15)" stroke-dasharray="3,3"/>
+      <line x1="150" y1="150" x2="254" y2="190" stroke="rgba(212,168,83,0.15)" stroke-dasharray="3,3"/>
+      <line x1="150" y1="150" x2="150" y2="270" stroke="rgba(212,168,83,0.15)" stroke-dasharray="3,3"/>
+      <line x1="150" y1="150" x2="46" y2="190" stroke="rgba(212,168,83,0.15)" stroke-dasharray="3,3"/>
+      <line x1="150" y1="150" x2="46" y2="110" stroke="rgba(212,168,83,0.15)" stroke-dasharray="3,3"/>
+      <!-- Labels -->
+      <text x="150" y="22" text-anchor="middle" font-size="9" fill="var(--text-muted)">宏观 6</text>
+      <text x="262" y="107" text-anchor="start" font-size="9" fill="var(--text-muted)">行业 6</text>
+      <text x="262" y="197" text-anchor="start" font-size="9" fill="var(--text-muted)">估值 6</text>
+      <text x="150" y="282" text-anchor="middle" font-size="9" fill="var(--text-muted)">技术 6</text>
+      <text x="38" y="197" text-anchor="end" font-size="9" fill="var(--text-muted)">资金 7</text>
+      <text x="38" y="107" text-anchor="end" font-size="9" fill="var(--text-muted)">趋势 6</text>
+      <!-- Data polygon (scaled to 110 max radius: score/10*110) -->
+      <!-- macro=6→66, industry=6→66, value=6→66, tech=6→66, fund=7→77, trend=6→66 -->
+      <polygon points="150,84 216,126 216,174 150,216 84,174 84,126"
+               fill="url(#radarFill)" stroke="var(--gold)" stroke-width="1.5" filter="url(#radarGlow)"/>
+      <!-- Data points -->
+      <circle cx="150" cy="84" r="3" fill="var(--gold)"/>
+      <circle cx="216" cy="126" r="3" fill="var(--gold)"/>
+      <circle cx="216" cy="174" r="3" fill="var(--gold)"/>
+      <circle cx="150" cy="216" r="3" fill="var(--gold)"/>
+      <circle cx="84" cy="174" r="3" fill="var(--gold)"/>
+      <circle cx="84" cy="126" r="3" fill="var(--gold)"/>
+    </svg>
+  </div>
+
+  <table class="data-table">
+    <thead><tr><th>维度</th><th>得分</th><th>权重（宽基）</th><th>加权得分</th><th>评分依据</th></tr></thead>
+    <tbody>
+      <tr><td>宏观局势</td><td>6</td><td>30%</td><td>1.80</td><td>经济复苏明确，流动性充裕，但市场震荡</td></tr>
+      <tr><td>行业趋势</td><td>6</td><td>10%</td><td>0.60</td><td>持仓均衡，银行稳健+科技成长，但缺主线</td></tr>
+      <tr><td>估值面</td><td>6</td><td>20%</td><td>1.20</td><td>PE 13.24合理，但指数接近52周高位</td></tr>
+      <tr><td>技术面</td><td>6</td><td>15%</td><td>0.90</td><td>长多短震，短期均线交织待方向选择</td></tr>
+      <tr><td>资金面</td><td>7</td><td>15%</td><td>1.05</td><td>近期持续净流入，5/19单日流入1163万</td></tr>
+      <tr><td>趋势面</td><td>6</td><td>10%</td><td>0.60</td><td>近1年+24.83%向上，短期横盘</td></tr>
+      <tr style="font-weight:600;background:rgba(212,168,83,0.04);"><td>综合得分</td><td colspan="2" style="color:var(--gold);">6.15 / 10</td><td>6.15</td><td style="color:var(--accent-yellow);">🟡 中等风险</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 信号处理 -->
+<section class="animate-in delay-4" style="margin-top:40px;">
+  <div class="section-title"><span class="num">5</span>信号判定与硬性过滤</div>
+  <div class="info-card">
+    <h4>信号类型：🟡 分歧信号</h4>
+    <ul>
+      <li>方向层（宏观6 + 估值6 + 行业6）→ 中性偏多，赔率一般但无系统性风险</li>
+      <li>时机层（技术面6）→ 短期震荡调整，方向尚未明确</li>
+      <li>资金面（7分）→ 近期净流入提供支撑</li>
+    </ul>
+  </div>
+  <div class="info-card">
+    <h4>硬性过滤规则检查</h4>
+    <ul>
+      <li>宏观局势 6分 > 3分 ✅ — 不触发"只能观望/轻仓"规则</li>
+      <li>行业趋势 6分 > 3分 ✅ — 允许新建仓位</li>
+      <li>宏观+行业均未达高分阈值 — 不触发积极建仓规则</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 风险提示 -->
+<section class="risk-warning animate-in delay-5">
+  <h4>⚠️ 风险提示</h4>
+  <p>
+    本报告基于公开数据整理，仅供参考，不构成投资建议。<br>
+    基金投资有风险，过往业绩不预示未来表现。投资者应充分了解基金的风险收益特征，
+    根据自身风险承受能力审慎决策。<br>
+    主要风险因素：市场系统性风险、指数跟踪误差风险、流动性风险（规模2.38亿偏小）、
+    基金经理变更风险（刘砚芳2025年12月新任）。
+  </p>
+</section>
+
+<footer style="text-align:center;padding:40px 0 10px;font-size:11px;color:var(--text-muted);border-top:1px solid var(--border-subtle);margin-top:40px;">
+  报告生成时间：2026-05-20 ｜ 数据来源：东方财富、同花顺、新浪财经 ｜ 六维投资分析系统 v1.0
+</footer>
+
+</div>
+
+</body>
+</html>

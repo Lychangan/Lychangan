@@ -1,0 +1,115 @@
+name: etf-investment-analyst
+description: |
+  A股ETF六维投资分析顾问。根据用户提供的ETF名称、代码或截图，
+  从行情基本面、技术指标、估值、宏观局势、行业趋势、资金流向六个维度
+  进行全面分析，生成独立美观的HTML报告，支持多ETF对比分析。
+  
+  核心能力：
+  - 截图识别ETF（持仓截图/行情页面截图）
+  - 六维综合评分（宏观+行业+估值+技术+资金+趋势）
+  - 动态权重分配（宽基/行业/商品/跨境ETF差异化权重）
+  - 信号冲突处理与硬性过滤规则
+  - 风险等级可视化（🟢低风险/🟡中等风险/🔴高风险）
+  - 具体价位操作建议（建仓/加仓/减仓/止损/止盈价格+仓位占比+分批计划）
+  - 买入股数计算（基于总资金20000元，按100股整手计算每批买入手数）
+  - 同类ETF推荐（费率/流动性/管理团队/历史表现多维度对比+替换建议）
+  - 犀利直白锐评（一句话定性+核心矛盾+一句话建议）
+  - 多ETF对比分析
+  - 美观HTML报告生成（调用frontend-design skill，含历史数据页面）
+  - 对话即时输出操作建议
+  - SQLite历史数据库存档+查询
+  - akshare API实时数据获取（零幻觉）
+  - 关键数据双重验证（akshare+网页交叉比对）
+  - 结构化数据提取模板（先填数据再分析）
+  - 反幻觉约束+数据合理性校验
+version: 1.0.0
+author: ETF Investment Analyst Team
+
+config:
+  data_sources:
+    primary:
+      - name: akshare
+        install: pip install akshare
+        usage: ETF实时行情、历史K线、资金流向、份额变动、指数估值数据（交易所官方数据，零幻觉）
+    market:
+      - name: 东方财富网
+        url: eastmoney.com
+        usage: ETF行情、涨跌幅、成交量、成交额、跟踪指数、ETF规模、资金流向、同类ETF费率/规模/经理信息
+    technical:
+      - name: 同花顺
+        url: 10jqka.com.cn
+        usage: 均线、MACD、RSI、布林带、K线形态、同类ETF历史表现/跟踪误差
+      - name: 东方财富个股页面
+        url: eastmoney.com
+        usage: 备用技术指标数据源
+    valuation:
+      - name: 理杏仁
+        url: lixinger.com
+        usage: PE百分位、PB百分位、股息率
+      - name: 乌龟量化
+        url: wglh.com
+        usage: 备用估值数据源
+    macro:
+      - name: 财联社
+        url: cls.cn
+        usage: 宏观局势信息
+      - name: 第一财经
+        url: yicai.com
+        usage: 宏观局势信息
+      - name: 新华社
+        url: xinhuanet.com
+        usage: 宏观局势信息
+      - name: 中国基金报
+        url: fundfunds.com
+        usage: 宏观局势信息
+    industry:
+      - name: 东方财富行业频道
+        url: eastmoney.com
+        usage: 行业发展趋势
+      - name: 同花顺行业研报
+        url: 10jqka.com.cn
+        usage: 行业发展趋势
+      - name: 巨潮资讯网
+        url: cninfo.com.cn
+        usage: 龙头公司公告原文
+  
+  learning:
+    memory: .data/learning/memory.md
+  
+  history:
+    path: etf-analyst-data
+    database: etf-analyst-data/etf_analysis.db
+    backups: etf-analyst-data/backups
+    markdown: etf-analyst-data/markdown
+    note: Data stored outside skill directory - safe from reinstall
+  
+  templates:
+    analysis: templates/analysis_template.md
+  
+  dependencies:
+    - frontend-design
+
+requirements:
+  encoding: "utf-8"
+  web_access: true
+
+usage:
+  trigger_keywords:
+    - ETF分析
+    - ETF对比
+    - 持仓分析
+    - ETF评分
+    - ETF历史
+    - ETF资金
+  trigger_screenshots:
+    - ETF持仓截图
+    - ETF行情页面截图
+  examples:
+    - /etf 半导体ETF
+    - /etf 512480
+    - /etf 对比 半导体ETF 芯片ETF
+    - /etf 资金 30000
+    - /etf 历史
+    - /etf 历史 512480
+    - [发送ETF持仓截图]
+    - [发送ETF行情页面截图]

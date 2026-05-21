@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>159792 港股通互联网ETF 投资分析报告 - 2026-05-21</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; max-width: 1080px; margin: 0 auto; padding: 24px; background: #f7f8fa; color: #1f2937; line-height: 1.6; }
+  .decision-card { background: linear-gradient(135deg, #d97706 0%, #b45309 100%); color: white; padding: 32px; border-radius: 16px; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(217,119,6,0.3); }
+  .decision-card h1 { font-size: 42px; margin: 0 0 4px; font-weight: 800; letter-spacing: 2px; }
+  .decision-card .subtitle { font-size: 16px; opacity: 0.9; margin-bottom: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+  .grid-item { background: rgba(255,255,255,0.18); padding: 14px 12px; border-radius: 10px; text-align: center; }
+  .grid-item .label { font-size: 12px; opacity: 0.85; margin-bottom: 4px; }
+  .grid-item .value { font-size: 22px; font-weight: 700; }
+  .badge-row { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap; }
+  .badge { padding: 5px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+  .badge-yellow { background: rgba(255,255,255,0.25); }
+  .badge-orange { background: rgba(255,255,255,0.2); }
+  .badge-red-light { background: rgba(239,68,68,0.3); }
+  .chart-card { background: white; padding: 24px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .chart-card h2 { margin: 0 0 16px; font-size: 18px; color: #374151; border-left: 4px solid #d97706; padding-left: 12px; }
+  .chart-container { position: relative; width: 100%; max-height: 380px; }
+  .summary-table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+  .summary-table th { background: #f9fafb; padding: 10px 12px; text-align: left; border-bottom: 2px solid #e5e7eb; font-weight: 600; color: #374151; }
+  .summary-table td { padding: 10px 12px; border-bottom: 1px solid #f3f4f6; }
+  .summary-table tr:hover td { background: #fefce8; }
+  .section-title { font-size: 16px; font-weight: 700; color: #374151; margin: 20px 0 10px; padding-left: 10px; border-left: 3px solid #d97706; }
+  .detail-block { background: #f9fafb; border-radius: 8px; padding: 16px 20px; margin: 10px 0; }
+  .detail-block h4 { margin: 0 0 8px; color: #1f2937; }
+  .detail-block p { font-size: 14px; color: #4b5563; margin: 4px 0; }
+  .tag-green { color: #059669; font-weight: 600; }
+  .tag-red { color: #dc2626; font-weight: 600; }
+  .tag-yellow { color: #d97706; font-weight: 600; }
+  .plan-card { background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%); border-radius: 12px; padding: 20px 24px; margin: 16px 0; border: 1px solid #f59e0b; }
+  .plan-card h3 { margin: 0 0 12px; color: #92400e; }
+  .plan-step { display: flex; align-items: flex-start; gap: 12px; margin: 10px 0; padding: 10px; background: rgba(255,255,255,0.6); border-radius: 8px; }
+  .step-num { min-width: 28px; height: 28px; border-radius: 50%; background: #d97706; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+  .step-content { flex: 1; }
+  .step-content strong { color: #92400e; }
+  .catalyst-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
+  .catalyst-item { padding: 12px; border-radius: 8px; font-size: 13px; }
+  .catalyst-bull { background: #ecfdf5; border: 1px solid #a7f3d0; }
+  .catalyst-bear { background: #fef2f2; border: 1px solid #fecaca; }
+  .collapsible { cursor: pointer; padding: 12px 16px; background: #f3f4f6; border-radius: 8px; margin: 6px 0; font-weight: 600; color: #374151; display: flex; justify-content: space-between; align-items: center; transition: background 0.2s; }
+  .collapsible:hover { background: #e5e7eb; }
+  .collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease; padding: 0 16px; }
+  .collapsible-content.open { max-height: 2000px; padding: 12px 16px; }
+  .arrow { transition: transform 0.3s; }
+  .arrow.open { transform: rotate(180deg); }
+  .disclaimer { color: #6b7280; font-size: 13px; padding: 20px 0; border-top: 1px solid #e5e7eb; margin-top: 32px; line-height: 1.8; }
+  .disclaimer strong { color: #4b5563; }
+  @media (max-width: 768px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+    .catalyst-grid { grid-template-columns: 1fr; }
+    .decision-card h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 1. 决策卡片 -->
+<div class="decision-card">
+  <h1>🟡 HOLD</h1>
+  <div class="subtitle">159792 富国中证港股通互联网ETF · 有条件持仓观望</div>
+  <div class="badge-row">
+    <span class="badge badge-yellow">信心：中等</span>
+    <span class="badge badge-orange">风险：中高</span>
+    <span class="badge badge-red-light">技术面：2.5/10</span>
+  </div>
+  <div class="grid">
+    <div class="grid-item">
+      <div class="label">入场价（试探）</div>
+      <div class="value">0.654</div>
+    </div>
+    <div class="grid-item">
+      <div class="label">目标价（中期）</div>
+      <div class="value">0.700</div>
+    </div>
+    <div class="grid-item">
+      <div class="label">止损价</div>
+      <div class="value">0.635</div>
+    </div>
+    <div class="grid-item">
+      <div class="label">建议仓位</div>
+      <div class="value">≤30%</div>
+    </div>
+  </div>
+</div>
+
+<!-- 2. 综合评分雷达图 -->
+<div class="chart-card">
+  <h2>📊 五维综合评分雷达图</h2>
+  <div class="chart-container">
+    <canvas id="radarChart"></canvas>
+  </div>
+  <div style="text-align:center; margin-top:8px; font-size:13px; color:#6b7280;">技术面严重拖累整体评分，基本面与新闻面提供支撑</div>
+</div>
+
+<!-- 3. 价格走势图 -->
+<div class="chart-card">
+  <h2>📈 近60日价格走势与均线</h2>
+  <div class="chart-container">
+    <canvas id="priceChart"></canvas>
+  </div>
+  <div style="text-align:center; margin-top:8px; font-size:13px; color:#6b7280;">价格运行于所有均线下方，典型空头排列；目标价0.700与止损0.635标注</div>
+</div>
+
+<!-- 4. 多空论点对比图 -->
+<div class="chart-card">
+  <h2>⚖️ 多空论点对比</h2>
+  <div class="chart-container">
+    <canvas id="bullBearChart"></canvas>
+  </div>
+  <div style="text-align:center; margin-top:8px; font-size:13px; color:#6b7280;">空头论点权重整体高于多头，技术面极端信号是最强空方论据</div>
+</div>
+
+<!-- 5. 风险评估三角图 -->
+<div class="chart-card">
+  <h2>📋 风险评估三方对比</h2>
+  <div class="chart-container">
+    <canvas id="riskChart"></canvas>
+  </div>
+  <div style="text-align:center; margin-top:8px; font-size:13px; color:#6b7280;">三方共识：当前风险偏高；激进派认为空仓风险更大，保守派认为入场风险更高</div>
+</div>
+
+<!-- 6. 详细分析文本区 -->
+<div class="chart-card">
+  <h2>📝 详细分析摘要</h2>
+
+  <!-- 分批建仓方案 -->
+  <div class="plan-card">
+    <h3>📋 分批建仓方案（风险主管裁决版）</h3>
+    <div class="plan-step">
+      <div class="step-num">1</div>
+      <div class="step-content"><strong>试探仓（立即）</strong>：0.654附近建仓5%，止损0.635 — 保持市场感知力</div>
+    </div>
+    <div class="plan-step">
+      <div class="step-num">2</div>
+      <div class="step-content"><strong>回调加仓</strong>：0.638-0.650区间加仓至15%，止损0.628 — 布林下轨附近补仓</div>
+    </div>
+    <div class="plan-step">
+      <div class="step-num">3</div>
+      <div class="step-content"><strong>突破确认</strong>：站上0.658且MACD拐头向上，加仓至25%</div>
+    </div>
+    <div class="plan-step">
+      <div class="step-num">4</div>
+      <div class="step-content"><strong>趋势确立</strong>：恒生科技站稳5000+成交量放大1.5倍，加仓至30%</div>
+    </div>
+    <div style="margin-top:10px; font-size:13px; color:#92400e;">513130 : 159792 = 80 : 20 ｜ 每批间隔至少3-5个交易日</div>
+  </div>
+
+  <!-- 四维分析摘要 -->
+  <div class="collapsible" onclick="toggleSection(this)">
+    🔧 技术面分析（评分 2.5/10 · 强烈看空） <span class="arrow">▼</span>
+  </div>
+  <div class="collapsible-content">
+    <div class="detail-block">
+      <h4>趋势判断：<span class="tag-red">下降趋势</span></h4>
+      <p>• 均线全面空头排列（MA5&lt;MA10&lt;MA20&lt;MA50），价格运行于所有均线下方</p>
+      <p>• MACD零轴下方死叉运行，绿柱持续放大，无底背离信号</p>
+      <p>• 价格不断创出新低（0.671→0.666→0.657→0.654），高点逐步降低</p>
+      <p>• RSI(14)=37.91偏弱但未超卖，仍有下行空间</p>
+      <p>• KDJ-J=-13.33深度超卖，历史上J值低于-10后常出现短期反弹</p>
+      <p>• 布林带价格贴近下轨0.649（偏离度0.77%），若跌破则打开新下行通道</p>
+      <p>• 缩量下跌，做空动能衰减但多头缺失</p>
+      <p>• 关键阻力：0.663(MA5) → 0.670 → 0.684(MA20)</p>
+      <p>• 关键支撑：0.653 → 0.649(布林下轨) → 0.640</p>
+    </div>
+  </div>
+
+  <div class="collapsible" onclick="toggleSection(this)">
+    📊 基本面分析（评分 6.5/10 · 一般偏良好） <span class="arrow">▼</span>
+  </div>
+  <div class="collapsible-content">
+    <div class="detail-block">
+      <h4>核心持仓：<span class="tag-green">三龙头超预期</span> · <span class="tag-red">美团拖累</span></h4>
+      <p>• 腾讯(15.23%)：Q1营收+9%，净利+21%，ROE 21.13%，游戏出海+AI赋能</p>
+      <p>• 阿里(14.77%)：云业务+38%高速增长，AI收入占比首破30%</p>
+      <p>• 小米(13.86%)：全年营收+25%，净利+44%，汽车业务+224%</p>
+      <p>• 美团(12.13%)：营收+4.1%大幅放缓，竞争亏损，卖空87%分位</p>
+      <p>• PE(TTM)约22x，处21.6%分位；PB约3x，处26.6%分位</p>
+      <p>• 前四大合计55.99%高集中度，单一暴雷冲击大</p>
+      <p>• 管理费0.50%显著高于513130的0.20%，长期拖累0.30%/年</p>
+      <p>• ETF规模562.66亿元，流动性极优，仓位99.87%</p>
+    </div>
+  </div>
+
+  <div class="collapsible" onclick="toggleSection(this)">
+    📰 新闻面分析（评分 6.5/10 · 偏多） <span class="arrow">▼</span>
+  </div>
+  <div class="collapsible-content">
+    <div class="detail-block">
+      <h4>内部利好主导：<span class="tag-green">AI商业化加速</span> · <span class="tag-red">宏观逆风压制</span></h4>
+      <p>• 腾讯Q1超预期，AI投入88亿但剔除后利润+17%</p>
+      <p>• 阿里5月20日云峰会发布"芯云模型推理"全新技术体系</p>
+      <p>• 小米自研芯片"玄戒O1"即将发布</p>
+      <p>• 反垄断从"打击"转向"引导健康发展"，政策底确立</p>
+      <p>• 南向资金累计净流入超5000亿港元，信息技术970亿</p>
+      <p>• ❌ 美联储连续三次维持4.25-4.50%利率不变</p>
+      <p>• ❌ 中美芯片博弈未突破，科技制裁风险持续</p>
+      <p>• ❌ 地缘冲突+油价推升通胀预期</p>
+    </div>
+  </div>
+
+  <div class="collapsible" onclick="toggleSection(this)">
+    💡 情绪面分析（评分 5.1/10 · 中性偏空） <span class="arrow">▼</span>
+  </div>
+  <div class="collapsible-content">
+    <div class="detail-block">
+      <h4>底部犹豫期：<span class="tag-yellow">等待催化剂</span></h4>
+      <p>• 委比-8.27%明显偏卖方，内盘>外盘，折价1.13%交易</p>
+      <p>• 美团卖空87%分位、京东93%分位——极端做空预示反转可能</p>
+      <p>• 机构95%看好腾讯（上行56%），65%看好美团（上行27%）</p>
+      <p>• 份额85,058百万份高位稳定，长线资金未大规模撤离</p>
+      <p>• 估值PE处22%分位，全球科技洼地</p>
+      <p>• YTD -10.87%（恒生科技），显著跑输全球科技</p>
+    </div>
+  </div>
+
+  <!-- 多空辩论结论 -->
+  <div class="section-title">⚖️ 多空辩论结论</div>
+  <div class="detail-block">
+    <h4>空头胜出：<span class="tag-red">7.14 vs 5.75</span></h4>
+    <p><strong>多头核心</strong>：三底共振（估值底+政策底+技术超卖底）+基本面拐点（腾讯+21%/阿里云+38%/小米汽车+224%），目标0.684-0.700</p>
+    <p><strong>空头核心</strong>：三底皆假——估值陷阱（E下修→PE虚低）、超卖≠见底、政策底≠市场底；技术面2.5/10+巨量套牢盘+宏观逆风，下行目标0.640-0.600</p>
+    <p><strong>裁决</strong>：技术面极端弱势+估值陷阱+套牢盘构成三重硬约束，基本面改善在下降通道中不会立即传导至价格，HOLD而非SELL</p>
+  </div>
+
+  <!-- 风险评估结论 -->
+  <div class="section-title">📋 风险评估结论</div>
+  <div class="detail-block">
+    <h4>采纳中性方案：<span class="tag-yellow">微型试探仓+双轨触发</span></h4>
+    <p>• 激进派（HOLD风险8/10）：空头极端拥挤可能触发回补暴涨，但需催化事件验证</p>
+    <p>• 保守派（方案风险7/10）：七大下行风险，建议0.600-0.620才入场，但概率仅20%</p>
+    <p>• 中性派（方案风险6.5/10）：5%试探仓+双轨触发+动态止损，方向正确但需提升灵活性</p>
+    <p><strong>最终裁决</strong>：立即5%试探仓保持市场感知，其余分批条件触发，总仓位≤30%</p>
+  </div>
+
+  <!-- 关键催化剂与风险 -->
+  <div class="section-title">🔑 关键催化剂 & 风险事件</div>
+  <div class="catalyst-grid">
+    <div class="catalyst-item catalyst-bull">
+      <strong>🟢 催化剂（加仓信号）</strong><br>
+      ① 恒生科技站稳5000点<br>
+      ② MACD日线金叉确认<br>
+      ③ 南向连续3日净流入超50亿<br>
+      ④ AI商业化收入Q3兑现<br>
+      ⑤ 美联储释放降息/QE信号<br>
+      ⑥ 地缘冲突缓和
+    </div>
+    <div class="catalyst-item catalyst-bear">
+      <strong>🔴 风险事件（减仓信号）</strong><br>
+      ① 跌破0.635止损线<br>
+      ② 美债破4.7%或美联储鹰派<br>
+      ③ 霍尔木兹海峡冲突升级<br>
+      ④ 前四大持仓单日跌超5%<br>
+      ⑤ 中美科技制裁扩围<br>
+      ⑥ AI投入回报持续不达预期
+    </div>
+  </div>
+
+  <!-- 替代方案 -->
+  <div class="section-title">💡 替代方案对比</div>
+  <table class="summary-table">
+    <tr><th>对比项</th><th>159792</th><th>513130（推荐主仓）</th></tr>
+    <tr><td>跟踪指数</td><td>中证港股通互联网</td><td>恒生科技指数</td></tr>
+    <tr><td>管理费</td><td style="color:#dc2626;font-weight:600">0.50%/年</td><td style="color:#059669;font-weight:600">0.20%/年</td></tr>
+    <tr><td>YTD表现</td><td style="color:#dc2626">-22.40%</td><td style="color:#059669">-14.55%</td></tr>
+    <tr><td>行业覆盖</td><td>纯互联网</td><td>互联网+硬件+半导体+汽车</td></tr>
+    <tr><td>抗跌性</td><td>较差（集中互联网）</td><td>更好（行业分散）</td></tr>
+    <tr><td>配置建议</td><td>20%</td><td>80%</td></tr>
+  </table>
+
+  <div style="text-align:right; font-size:12px; color:#9ca3af; margin-top:16px;">数据来源：NeoData 金融数据服务 · 分析日期：2026-05-21</div>
+</div>
+
+<!-- 免责声明 -->
+<div class="disclaimer">
+  <strong>⚠️ 免责声明</strong><br>
+  本分析报告由 AI 交易分析团队基于公开市场数据自动生成，仅供参考，不构成任何投资建议、个股推荐或交易指令。投资有风险，入市需谨慎。过往业绩不代表未来表现。报告中所有价格预测、目标价和止损价均基于历史数据和技术分析模型，不保证未来实现的准确性。投资者应根据自身风险承受能力和投资目标独立做出投资决策。本报告不对因使用本报告内容而导致的任何直接或间接损失承担责任。
+</div>
+
+<script>
+// ========== 雷达图 ==========
+const radarCtx = document.getElementById('radarChart').getContext('2d');
+new Chart(radarCtx, {
+  type: 'radar',
+  data: {
+    labels: ['技术面', '基本面', '新闻面', '情绪面', '风险面'],
+    datasets: [{
+      label: '159792 评分',
+      data: [2.5, 6.5, 6.5, 5.1, 3.5],
+      backgroundColor: 'rgba(217, 119, 6, 0.2)',
+      borderColor: 'rgba(217, 119, 6, 0.8)',
+      borderWidth: 2,
+      pointBackgroundColor: 'rgba(217, 119, 6, 1)',
+      pointRadius: 5
+    }]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    scales: {
+      r: {
+        beginAtZero: true,
+        max: 10,
+        ticks: { stepSize: 2, font: { size: 11 } },
+        pointLabels: { font: { size: 14, weight: 'bold' } },
+        grid: { color: 'rgba(0,0,0,0.06)' }
+      }
+    },
+    plugins: {
+      legend: { display: false }
+    }
+  }
+});
+
+// ========== 价格走势图 ==========
+const priceCtx = document.getElementById('priceChart').getContext('2d');
+// 50个交易日数据（2026-03-09至2026-05-21）
+const priceLabels = [
+  '03/09','03/10','03/11','03/12','03/13','03/16','03/17','03/18','03/19','03/20',
+  '03/23','03/24','03/25','03/26','03/27','03/30','03/31','04/01','04/02','04/03',
+  '04/06','04/07','04/08','04/09','04/10','04/13','04/14','04/15','04/16','04/17',
+  '04/20','04/21','04/22','04/23','04/24','04/27','04/28','04/29','04/30','05/04',
+  '05/05','05/06','05/07','05/08','05/11','05/12','05/13','05/14','05/15','05/18',
+  '05/19','05/20','05/21'
+];
+const priceData = [
+  0.734,0.741,0.748,0.753,0.760,0.768,0.772,0.759,0.739,0.726,
+  0.715,0.708,0.701,0.693,0.684,0.680,0.676,0.694,0.687,0.680,
+  0.674,0.678,0.715,0.718,0.720,0.722,0.725,0.721,0.719,0.716,
+  0.714,0.719,0.712,0.708,0.706,0.703,0.698,0.694,0.689,0.685,
+  0.681,0.678,0.712,0.708,0.699,0.690,0.690,0.696,0.673,0.661,
+  0.668,0.657,0.654
+];
+// SMA20 approx (last value = 0.6841)
+const sma20 = [
+  null,null,null,null,null,null,null,null,null,null,
+  null,null,null,null,null,null,null,null,null,null,
+  0.708,0.706,0.704,0.702,0.700,0.698,0.696,0.694,0.692,0.690,
+  0.688,0.687,0.686,0.685,0.685,0.684,0.684,0.684,0.684,0.684,
+  0.684,0.684,0.684,0.684,0.684,0.684,0.684,0.684,0.684,0.684,
+  0.684,0.684,0.684
+];
+// SMA60 approx (last value = 0.7004)
+const sma60 = [
+  null,null,null,null,null,null,null,null,null,null,
+  null,null,null,null,null,null,null,null,null,null,
+  null,null,null,null,null,null,null,null,null,null,
+  null,null,null,null,null,null,null,null,null,0.705,
+  0.704,0.703,0.703,0.702,0.702,0.701,0.701,0.701,0.700,0.700,
+  0.700,0.700,0.700
+];
+new Chart(priceCtx, {
+  type: 'line',
+  data: {
+    labels: priceLabels,
+    datasets: [
+      {
+        label: '收盘价',
+        data: priceData,
+        borderColor: '#3b82f6',
+        backgroundColor: 'rgba(59,130,246,0.08)',
+        fill: true,
+        borderWidth: 2,
+        pointRadius: 1.5,
+        tension: 0.3
+      },
+      {
+        label: 'SMA20',
+        data: sma20,
+        borderColor: '#f59e0b',
+        borderWidth: 1.5,
+        borderDash: [6,3],
+        pointRadius: 0,
+        tension: 0.3
+      },
+      {
+        label: 'SMA60',
+        data: sma60,
+        borderColor: '#ef4444',
+        borderWidth: 1.5,
+        borderDash: [6,3],
+        pointRadius: 0,
+        tension: 0.3
+      },
+      {
+        label: '目标价 0.700',
+        data: Array(priceLabels.length).fill(0.700),
+        borderColor: '#22c55e',
+        borderWidth: 1,
+        borderDash: [4,4],
+        pointRadius: 0
+      },
+      {
+        label: '止损价 0.635',
+        data: Array(priceLabels.length).fill(0.635),
+        borderColor: '#ef4444',
+        borderWidth: 1,
+        borderDash: [4,4],
+        pointRadius: 0
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    scales: {
+      y: { min: 0.620, max: 0.790, ticks: { font: { size: 11 } } },
+      x: { ticks: { maxRotation: 45, font: { size: 10 }, maxTicksLimit: 15 } }
+    },
+    plugins: {
+      legend: { position: 'top', labels: { font: { size: 12 }, usePointStyle: true } }
+    }
+  }
+});
+
+// ========== 多空论点对比图 ==========
+const bullBearCtx = document.getElementById('bullBearChart').getContext('2d');
+new Chart(bullBearCtx, {
+  type: 'bar',
+  data: {
+    labels: [
+      '估值洼地/陷阱', '基本面拐点/恶化', '三底共振/皆假', '集中度杠杆/风险',
+      '超卖反弹/陷阱', '宏观改善/逆风', '套牢盘/解压', '管理费/劣势'
+    ],
+    datasets: [
+      {
+        label: '多头权重',
+        data: [9, 8, 8, 4, 5, 3, 2, 1],
+        backgroundColor: 'rgba(34,197,94,0.7)',
+        borderColor: 'rgba(34,197,94,1)',
+        borderWidth: 1
+      },
+      {
+        label: '空头权重',
+        data: [9, 6, 7, 9, 10, 8, 8, 5],
+        backgroundColor: 'rgba(239,68,68,0.7)',
+        borderColor: 'rgba(239,68,68,1)',
+        borderWidth: 1
+      }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: true,
+    scales: {
+      x: { beginAtZero: true, max: 10, ticks: { stepSize: 2, font: { size: 11 } } },
+      y: { ticks: { font: { size: 11 } } }
+    },
+    plugins: {
+      legend: { position: 'top', labels: { font: { size: 12 }, usePointStyle: true } }
+    }
+  }
+});
+
+// ========== 风险评估图 ==========
+const riskCtx = document.getElementById('riskChart').getContext('2d');
+new Chart(riskCtx, {
+  type: 'radar',
+  data: {
+    labels: ['宏观逆风', '集中度风险', '地缘政治', 'AI回报不确定', '估值陷阱', '流动性风险', '结构劣势', '情绪偏空'],
+    datasets: [
+      {
+        label: '激进派评分',
+        data: [3, 4, 3, 4, 2, 3, 3, 2],
+        backgroundColor: 'rgba(34,197,94,0.15)',
+        borderColor: 'rgba(34,197,94,0.8)',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: 'rgba(34,197,94,1)'
+      },
+      {
+        label: '保守派评分',
+        data: [8, 8, 7, 8, 6, 5, 6, 7],
+        backgroundColor: 'rgba(239,68,68,0.15)',
+        borderColor: 'rgba(239,68,68,0.8)',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: 'rgba(239,68,68,1)'
+      },
+      {
+        label: '中性派评分',
+        data: [6, 5, 5, 5, 4, 4, 4, 4],
+        backgroundColor: 'rgba(245,158,11,0.15)',
+        borderColor: 'rgba(245,158,11,0.8)',
+        borderWidth: 2,
+        pointRadius: 4,
+        pointBackgroundColor: 'rgba(245,158,11,1)'
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: true,
+    scales: {
+      r: {
+        beginAtZero: true,
+        max: 10,
+        ticks: { stepSize: 2, font: { size: 10 } },
+        pointLabels: { font: { size: 12 } },
+        grid: { color: 'rgba(0,0,0,0.06)' }
+      }
+    },
+    plugins: {
+      legend: { position: 'top', labels: { font: { size: 12 }, usePointStyle: true } }
+    }
+  }
+});
+
+// ========== 折叠展开 ==========
+function toggleSection(el) {
+  const content = el.nextElementSibling;
+  const arrow = el.querySelector('.arrow');
+  content.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+</script>
+
+</body>
+</html>

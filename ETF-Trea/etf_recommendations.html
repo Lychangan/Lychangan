@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A股主流ETF推荐指南 - 各赛道最优ETF筛选</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b0e14;
+  --surface: #121820;
+  --surface2: #1a2430;
+  --border: #2a3a4a;
+  --text: #e8edf2;
+  --text-muted: #8899aa;
+  --green: #2ed573;
+  --blue: #45aaf2;
+  --yellow: #ffc93c;
+  --accent: #45aaf2;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { background: var(--bg); color: var(--text); font-family: 'Noto Serif SC', serif; line-height: 1.8; }
+.container { max-width: 1200px; margin: 0 auto; padding: 40px 40px 80px; }
+.header { text-align: center; padding: 60px 40px; border-bottom: 1px solid var(--border); }
+.header h1 { font-size: 2.5rem; font-weight: 900; margin-bottom: 16px; }
+.header p { font-size: 1.1rem; color: var(--text-muted); }
+.section { margin-top: 50px; padding: 40px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.section-title { font-size: 1.5rem; font-weight: 700; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 2px solid var(--border); display: flex; align-items: center; gap: 12px; }
+.section-title .emoji { font-size: 1.7rem; }
+.recommendation-card { margin-bottom: 28px; padding: 24px; background: var(--surface2); border-radius: 10px; border-left: 4px solid var(--accent); }
+.recommendation-card h3 { font-size: 1.25rem; margin-bottom: 12px; }
+.recommendation-card h3 .code { font-family: 'JetBrains Mono', monospace; font-size: 1rem; color: var(--text-muted); margin-left: 12px; }
+.recommendation-card .badge { display: inline-block; padding: 4px 10px; background: rgba(46, 213, 115, 0.12); color: var(--green); border-radius: 4px; font-size: 0.85rem; margin-right: 8px; margin-bottom: 12px; }
+.recommendation-card .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin: 16px 0; padding: 12px; background: rgba(0,0,0,0.15); border-radius: 6px; font-size: 0.95rem; }
+.recommendation-card .meta .item { text-align: center; }
+.recommendation-card .meta .item .label { font-size: 0.85rem; color: var(--text-muted); margin-bottom: 4px; }
+.recommendation-card .meta .item .value { font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.recommendation-card .reason { margin-top: 16px; padding-left: 20px; }
+.recommendation-card .reason li { margin: 8px 0; color: var(--text-muted); }
+.recommendation-card .reason li strong { color: var(--text); font-weight: 600; }
+table { width: 100%; border-collapse: collapse; margin: 24px 0; font-size: 0.95rem; }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid rgba(42,58,74,0.4); }
+th { background: var(--surface2); color: var(--text-muted); font-weight: 600; font-size: 0.9rem; }
+tr:hover { background: rgba(0,0,0,0.15); }
+.footer { text-align: center; padding: 60px 40px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 0.9rem; line-height: 2; margin-top: 60px; }
+.category-badge { display: inline-block; padding: 6px 14px; margin: 8px 12px 8px 0; background: var(--surface2); border: 1px solid var(--border); border-radius: 20px; font-size: 0.9rem; }
+@media (max-width: 700px) {
+  .container { padding: 0 16px 40px; }
+  .header { padding: 32px 16px; }
+  .section { padding: 24px 16px; }
+}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <h1>📊 A股主流ETF推荐指南</h1>
+  <p>基于规模、流动性、费率、历史表现四维度筛选各赛道最优ETF</p>
+</header>
+
+<div class="container">
+
+<section class="section">
+  <div class="section-title">
+    <span class="emoji">📋</span> ETF筛选标准
+  </div>
+  <p style="margin-bottom: 20px; color: var(--text-muted);">本推荐基于以下四项核心指标综合评估，得分越高越优先：</p>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px;">
+    <div style="padding: 16px; background: var(--surface2); border-radius: 8px;">
+      <div style="font-weight: 700; margin-bottom: 6px;">📈 规模指标</div>
+      <div style="font-size: 0.95rem; color: var(--text-muted);">优先选择规模≥100亿的ETF，规模越大流动性越好，大额申赎冲击越小</div>
+    </div>
+    <div style="padding: 16px; background: var(--surface2); border-radius: 8px;">
+      <div style="font-weight: 700; margin-bottom: 6px;">💰 费率指标</div>
+      <div style="font-size: 0.95rem; color: var(--text-muted);">综合费率越低越好（管理费+托管费），长期投资复利效应显著</div>
+    </div>
+    <div style="padding: 16px; background: var(--surface2); border-radius: 8px;">
+      <div style="font-weight: 700; margin-bottom: 6px;">💹 流动性指标</div>
+      <div style="font-size: 0.95rem; color: var(--text-muted);">日均成交额越高越好，交易越便利，折溢价率越低</div>
+    </div>
+    <div style="padding: 16px; background: var(--surface2); border-radius: 8px;">
+      <div style="font-weight: 700; margin-bottom: 6px;">🏛️ 基金公司</div>
+      <div style="font-size: 0.95rem; color: var(--text-muted);">优先选择头部基金公司，管理经验丰富，跟踪误差小</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-title">
+    <span class="emoji">📊</span> 宽基指数ETF推荐
+  </div>
+  
+  <div class="recommendation-card">
+    <h3>沪深300ETF - 华泰柏瑞<span class="code">510300</span></h3>
+    <span class="badge">⭐ 宽基之王</span>
+    <span class="badge">规模 2000亿+</span>
+    <span class="badge">费率 0.20%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">510300</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">沪深300</div>
+      </div>
+      <div class="item">
+        <div class="label">最新规模</div>
+        <div class="value">2000亿+</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.15%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.05%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">基金公司</div>
+        <div class="value">华泰柏瑞</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>规模最大：</strong>2000亿+规模，A股ETF规模之最，流动性极佳</li>
+      <li><strong>费率极低：</strong>综合费率仅0.20%/年，长期持有成本低</li>
+      <li><strong>历史悠久：</strong>成立多年，运作成熟，跟踪误差极小</li>
+      <li><strong>日均成交额：</strong>100亿+，大额买卖冲击成本小</li>
+    </ul>
+    <p style="margin-top: 12px; padding: 12px; background: rgba(46, 213, 115, 0.08); border-radius: 6px; font-size: 0.95rem;">
+      💡 <strong>替代选择：</strong>嘉实沪深300ETF <span style="font-family:'JetBrains Mono',monospace;">159919</span>（深交所上市）、易方达沪深300ETF <span style="font-family:'JetBrains Mono',monospace;">510310</span>，费率同样 0.20%/年
+    </p>
+  </div>
+
+  <div class="recommendation-card">
+    <h3>中证500ETF - 南方<span class="code">510500</span></h3>
+    <span class="badge">中盘蓝筹</span>
+    <span class="badge">规模 千亿+</span>
+    <span class="badge">费率 0.20%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">510500</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">中证500</div>
+      </div>
+      <div class="item">
+        <div class="label">最新规模</div>
+        <div class="value">1000亿+</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.15%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.05%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">基金公司</div>
+        <div class="value">南方基金</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>中盘代表：</strong>中证500指数代表A股中盘蓝筹股，成长性更强</li>
+      <li><strong>规模第一：</strong>1000亿+规模，中证500ETF中规模最大</li>
+      <li><strong>流动性佳：</strong>日均成交额 60亿+，交易便利</li>
+    </ul>
+  </div>
+
+  <div class="recommendation-card">
+    <h3>创业板ETF - 易方达<span class="code">159915</span></h3>
+    <span class="badge">成长龙头</span>
+    <span class="badge">规模 1000亿+</span>
+    <span class="badge">费率 0.20%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">159915</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">创业板指</div>
+      </div>
+      <div class="item">
+        <div class="label">最新规模</div>
+        <div class="value">1000亿+</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.15%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.05%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">基金公司</div>
+        <div class="value">易方达基金</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>创业板旗舰：</strong>跟踪创业板指，聚焦医药、新能源、科技等高成长赛道</li>
+      <li><strong>规模最大：</strong>1000亿+规模，创业板ETF中的绝对龙头</li>
+      <li><strong>费率极低：</strong>综合费率仅0.20%/年，持有成本低</li>
+    </ul>
+  </div>
+
+  <div class="recommendation-card">
+    <h3>科创50ETF - 华夏<span class="code">588000</span></h3>
+    <span class="badge">硬科技</span>
+    <span class="badge">规模 800亿+</span>
+    <span class="badge">费率 0.20%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">588000</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">科创50</div>
+      </div>
+      <div class="item">
+        <div class="label">最新规模</div>
+        <div class="value">800亿+</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.15%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.05%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">基金公司</div>
+        <div class="value">华夏基金</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>硬科技代表：</strong>科创板50指数，聚焦芯片、半导体、生物科技、新能源等硬核科技</li>
+      <li><strong>规模领先：</strong>800亿+规模，科创50ETF中的龙头产品</li>
+      <li><strong>费率极低：</strong>综合费率仅0.20%/年</li>
+      <li><strong>替代选择：</strong>易方达科创50ETF <span style="font-family:'JetBrains Mono',monospace;">588080</span>，费率同样0.20%/年，规模590亿+</li>
+    </ul>
+  </div>
+
+  <div class="recommendation-card">
+    <h3>上证50ETF - 华夏<span class="code">510050</span></h3>
+    <span class="badge">超级蓝筹</span>
+    <span class="badge">规模 千亿+</span>
+    <span class="badge">费率 0.20%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">510050</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">上证50</div>
+      </div>
+      <div class="item">
+        <div class="label">最新规模</div>
+        <div class="value">1000亿+</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.15%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.05%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">基金公司</div>
+        <div class="value">华夏基金</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>核心蓝筹：</strong>上交所市值最大、流动性最好的50只超级蓝筹股</li>
+      <li><strong>历史悠久：</strong>A股最早成立的ETF之一，运作成熟</li>
+    </ul>
+  </div>
+
+</section>
+
+<section class="section">
+  <div class="section-title">
+    <span class="emoji">🚀</span> 行业/主题ETF推荐
+  </div>
+
+  <div class="recommendation-card">
+    <h3>芯片/半导体ETF - 华夏国证半导体芯片<span class="code">159995</span></h3>
+    <span class="badge">AI产业链</span>
+    <span class="badge">规模 200亿+</span>
+    <span class="badge">费率 0.60%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">159995</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">国证半导体芯片</div>
+      </div>
+      <div class="item">
+        <div class="label">最新规模</div>
+        <div class="value">200亿+</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.50%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.10%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">基金公司</div>
+        <div class="value">华夏基金</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>芯片赛道：</strong>受益于AI算力需求爆发，国产替代逻辑强劲</li>
+      <li><strong>规模领先：</strong>200亿+规模，芯片ETF中的头部产品</li>
+      <li><strong>替代选择：</strong>国联安中证半导体ETF <span style="font-family:'JetBrains Mono',monospace;">512480</span>，规模200亿+，费率同样0.60%/年；科创芯片ETF <span style="font-family:'JetBrains Mono',monospace;">588200</span>，规模396亿+</li>
+    </ul>
+  </div>
+
+  <div class="recommendation-card">
+    <h3>光伏ETF - 中证光伏产业ETF<span class="code">515790</span></h3>
+    <span class="badge">新能源</span>
+    <span class="badge">费率 0.60%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">515790</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">中证光伏产业</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.50%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.10%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">热门替代</div>
+        <div class="value">159857</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>黄金赛道：</strong>光伏是全球能源转型核心方向，长期增长空间大</li>
+      <li><strong>替代选择：</strong>光伏ETF <span style="font-family:'JetBrains Mono',monospace;">159857</span>，交投活跃，涨幅常居行业ETF前列</li>
+    </ul>
+  </div>
+
+  <div class="recommendation-card">
+    <h3>新能源车ETF - 中证新能源汽车ETF<span class="code">515030</span></h3>
+    <span class="badge">新能源汽车</span>
+    <span class="badge">费率 0.60%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">515030</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">中证新能源汽车</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.50%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.10%/年</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>碳中和核心：</strong>新能源车是全球碳中和战略核心板块</li>
+      <li><strong>产业链完整：</strong>覆盖整车、电池、零部件、充电桩全产业链</li>
+    </ul>
+  </div>
+
+  <div class="recommendation-card">
+    <h3>白酒ETF - 中证白酒ETF<span class="code">512690</span></h3>
+    <span class="badge">消费升级</span>
+    <span class="badge">费率 0.60%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">512690</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">中证白酒</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.50%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.10%/年</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>消费黄金赛道：</strong>白酒是A股消费板块的核心代表，业绩确定性强</li>
+      <li><strong>行业标杆：</strong>中证白酒指数是消费类ETF中最具代表性的指数之一</li>
+    </ul>
+  </div>
+
+  <div class="recommendation-card">
+    <h3>军工ETF - 富国中证军工龙头ETF<span class="code">512710</span></h3>
+    <span class="badge">国防安全</span>
+    <span class="badge">费率 0.60%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">512710</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">中证军工龙头</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.50%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.10%/年</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>国防安全：</strong>军工板块是国家安全战略重要组成部分，长期需求确定</li>
+      <li><strong>资金关注：</strong>近期军工龙头ETF资金净流入明显，机构配置增加</li>
+    </ul>
+  </div>
+
+  <div class="recommendation-card">
+    <h3>医疗ETF - 中证医疗ETF<span class="code">512170</span></h3>
+    <span class="badge">医药健康</span>
+    <span class="badge">费率 0.60%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">512170</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">中证医疗</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.50%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.10%/年</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>刚需赛道：</strong>医药医疗是永恒的刚需板块，老龄化带来长期增长</li>
+      <li><strong>覆盖全面：</strong>包含创新药、医疗器械、CXO等医药全产业链</li>
+    </ul>
+  </div>
+
+</section>
+
+<section class="section">
+  <div class="section-title">
+    <span class="emoji">💰</span> 商品ETF推荐
+  </div>
+
+  <div class="recommendation-card">
+    <h3>黄金ETF - 华安黄金<span class="code">518880</span></h3>
+    <span class="badge">避险之王</span>
+    <span class="badge">规模 1200亿+</span>
+    <span class="badge">费率 0.60%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">518880</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">黄金9999</div>
+      </div>
+      <div class="item">
+        <div class="label">最新规模</div>
+        <div class="value">1200亿+</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.50%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.10%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">基金公司</div>
+        <div class="value">华安基金</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>黄金龙头：</strong>1200亿+规模，国内黄金ETF规模最大、流动性最好</li>
+      <li><strong>避险抗通胀：</strong>黄金是经典避险资产，抗通胀、抗地缘风险</li>
+      <li><strong>资产配置压舱石：</strong>适合作为资产组合长期配置的一部分</li>
+    </ul>
+  </div>
+
+  <div class="recommendation-card">
+    <h3>资源ETF - 博时上证自然资源<span class="code">510410</span></h3>
+    <span class="badge">大宗商品</span>
+    <span class="badge">规模 10亿</span>
+    <span class="badge">费率 0.60%/年</span>
+    <div class="meta">
+      <div class="item">
+        <div class="label">ETF代码</div>
+        <div class="value">510410</div>
+      </div>
+      <div class="item">
+        <div class="label">跟踪指数</div>
+        <div class="value">上证自然资源</div>
+      </div>
+      <div class="item">
+        <div class="label">管理费率</div>
+        <div class="value">0.50%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">托管费率</div>
+        <div class="value">0.10%/年</div>
+      </div>
+      <div class="item">
+        <div class="label">基金公司</div>
+        <div class="value">博时基金</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 8px; font-weight: 700;">推荐理由：</div>
+    <ul class="reason">
+      <li><strong>大宗商品周期：</strong>2026年全球大宗商品预计上涨，石油、煤炭、有色等资源品受益</li>
+      <li><strong>覆盖全面：</strong>包含石油、天然气、煤炭、有色等上游资源品</li>
+      <li><strong>⚠️注意：</strong>规模仅10亿左右，流动性相对一般，适合小仓位配置</li>
+    </ul>
+  </div>
+
+</section>
+
+<section class="section">
+  <div class="section-title">
+    <span class="emoji">📐</span> 投资配置建议
+  </div>
+  
+  <div style="padding: 24px; background: var(--surface2); border-radius: 8px; margin-bottom: 24px;">
+    <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 12px;">📌 新手建议配置：</div>
+    <ul style="margin-left: 24px;">
+      <li style="margin: 8px 0;"><strong>核心配置：</strong>沪深300ETF(510300) + 中证500ETF(510500)，占比 60-70%</li>
+      <li style="margin: 8px 0;"><strong>增强配置：</strong>创业板ETF(159915) + 科创50ETF(588000)，占比 20-30%</li>
+      <li style="margin: 8px 0;"><strong>行业卫星：</strong>芯片ETF + 黄金ETF，各 5-10%</li>
+    </ul>
+  </div>
+  
+  <div style="padding: 24px; background: var(--surface2); border-radius: 8px; margin-bottom: 24px;">
+    <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 12px;">📌 行业轮动配置：</div>
+    <ul style="margin-left: 24px;">
+      <li style="margin: 8px 0;"><strong>高景气期：</strong>芯片、光伏、新能源车等成长板块</li>
+      <li style="margin: 8px 0;"><strong>防御期：</strong>黄金、消费、金融等稳健板块</li>
+      <li style="margin: 8px 0;"><strong>周期复苏：</strong>资源ETF、大宗商品ETF</li>
+    </ul>
+  </div>
+
+</section>
+
+<section class="section">
+  <div class="section-title">
+    <span class="emoji">⚠️</span> 风险提示
+  </div>
+  <ul style="margin-left: 24px; color: var(--text-muted);">
+    <li style="margin: 12px 0;"><strong>ETF有风险，投资需谨慎。</strong>本推荐仅基于历史数据筛选，不构成投资建议，过往业绩不代表未来表现。</li>
+    <li style="margin: 12px 0;"><strong>市场波动风险：</strong>A股波动较大，ETF净值会随市场涨跌波动。</li>
+    <li style="margin: 12px 0;"><strong>行业风险：</strong>行业ETF波动大于宽基ETF，需承受更高波动。</li>
+    <li style="margin: 12px 0;"><strong>费率差异：</strong>行业ETF费率(0.60%)通常高于宽基ETF(0.20%)，长期投资需考虑费率影响。</li>
+    <li style="margin: 12px 0;"><strong>规模风险：</strong>部分行业ETF规模较小，流动性相对不足，大额申赎可能面临冲击成本。</li>
+  </ul>
+</section>
+
+</div>
+
+<footer class="footer">
+  <strong>⚠️ 免责声明</strong><br>
+  以上推荐仅供参考学习，不构成任何投资建议<br>
+  投资有风险，决策需谨慎。过往业绩不代表未来表现。<br>
+  <span style="font-size: 0.85rem;">Generated by ETF Investment Analyst · 2026-05-21</span>
+</footer>
+
+</body>
+</html>

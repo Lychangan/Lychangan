@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TaxSQL - 税务系统 SQL 生成器</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=JetBrains+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue-50: #eff6ff; --blue-100: #dbeafe; --blue-200: #bfdbfe; --blue-300: #93c5fd;
+  --blue-400: #60a5fa; --blue-500: #3b82f6; --blue-600: #2563eb; --blue-700: #1d4ed8;
+  --blue-800: #1e40af; --blue-900: #1e3a8a;
+  --gray-50: #f8fafc; --gray-100: #f1f5f9; --gray-200: #e2e8f0; --gray-300: #cbd5e1;
+  --gray-400: #94a3b8; --gray-500: #64748b; --gray-600: #475569; --gray-700: #334155;
+  --gray-800: #1e293b; --gray-900: #0f172a;
+  --accent: #06b6d4; --accent-light: #22d3ee;
+  --success: #10b981; --warning: #f59e0b; --error: #ef4444;
+  --radius: 12px; --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -2px rgba(0,0,0,0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1);
+  --shadow-xl: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: 'DM Sans', 'Noto Serif SC', sans-serif; background: var(--gray-50); color: var(--gray-800); min-height: 100vh; overflow-x: hidden; }
+.bg-mesh { position: fixed; inset: 0; z-index: -1; background: radial-gradient(ellipse at 20% 50%, rgba(59,130,246,0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 20%, rgba(6,182,212,0.08) 0%, transparent 50%), radial-gradient(ellipse at 40% 80%, rgba(37,99,235,0.06) 0%, transparent 50%), var(--gray-50); }
+.bg-mesh::before { content: ''; position: absolute; inset: 0; background-image: linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px); background-size: 40px 40px; }
+.header { background: linear-gradient(135deg, var(--blue-600) 0%, var(--blue-800) 50%, #1e3a8a 100%); padding: 20px 32px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 4px 20px rgba(30,64,175,0.3); position: relative; overflow: hidden; }
+.header::after { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='100' height='100' viewBox='0 0 100 100' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M11 18c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm48 25c3.866 0 7-3.134 7-7s-3.134-7-7-7-7 3.134-7 7 3.134 7 7 7zm-43-7c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3zm63 31c1.657 0 3-1.343 3-3s-1.343-3-3-3-3 1.343-3 3 1.343 3 3 3z' fill='%23ffffff' fill-opacity='0.03' fill-rule='evenodd'/%3E%3C/svg%3E"); }
+.logo { display: flex; align-items: center; gap: 12px; z-index: 1; }
+.logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--accent-light), var(--accent)); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 2px 8px rgba(6,182,212,0.4); }
+.logo h1 { font-family: 'Noto Serif SC', serif; font-size: 24px; font-weight: 700; color: white; letter-spacing: -0.5px; }
+.logo h1 span { color: var(--accent-light); }
+.header-stats { display: flex; gap: 24px; z-index: 1; }
+.stat-item { text-align: center; color: white; }
+.stat-item .stat-value { font-size: 20px; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+.stat-item .stat-label { font-size: 11px; opacity: 0.8; text-transform: uppercase; letter-spacing: 0.5px; }
+.main-container { display: grid; grid-template-columns: 380px 1fr; min-height: calc(100vh - 80px); }
+.left-panel { background: white; border-right: 1px solid var(--gray-200); display: flex; flex-direction: column; overflow: hidden; }
+.panel-tabs { display: flex; border-bottom: 1px solid var(--gray-200); background: var(--gray-50); }
+.panel-tab { flex: 1; padding: 14px 8px; text-align: center; font-size: 13px; font-weight: 600; color: var(--gray-500); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.panel-tab:hover { color: var(--blue-600); background: rgba(37,99,235,0.04); }
+.panel-tab.active { color: var(--blue-600); border-bottom-color: var(--blue-600); background: white; }
+.panel-tab .tab-icon { font-size: 16px; }
+.panel-tab .tab-badge { background: var(--blue-600); color: white; font-size: 10px; padding: 2px 6px; border-radius: 10px; font-weight: 700; }
+.panel-content { flex: 1; overflow-y: auto; padding: 20px; }
+.panel-content::-webkit-scrollbar { width: 6px; }
+.panel-content::-webkit-scrollbar-track { background: transparent; }
+.panel-content::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 3px; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+.input-section { margin-bottom: 24px; }
+.input-label { font-size: 13px; font-weight: 600; color: var(--gray-700); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.input-label .label-icon { font-size: 16px; }
+.input-textarea { width: 100%; min-height: 120px; padding: 14px; border: 2px solid var(--gray-200); border-radius: var(--radius); font-family: 'DM Sans', sans-serif; font-size: 14px; color: var(--gray-800); resize: vertical; transition: all 0.3s ease; background: var(--gray-50); }
+.input-textarea:focus { outline: none; border-color: var(--blue-500); background: white; box-shadow: 0 0 0 4px rgba(59,130,246,0.1); }
+.input-textarea::placeholder { color: var(--gray-400); }
+.quick-prompts { margin-bottom: 24px; }
+.quick-prompts-title { font-size: 12px; font-weight: 600; color: var(--gray-500); margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+.prompt-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.prompt-chip { padding: 8px 14px; background: linear-gradient(135deg, var(--blue-50), var(--blue-100)); border: 1px solid var(--blue-200); border-radius: 20px; font-size: 12px; color: var(--blue-700); cursor: pointer; transition: all 0.2s ease; font-weight: 500; }
+.prompt-chip:hover { background: linear-gradient(135deg, var(--blue-100), var(--blue-200)); transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.generate-btn { width: 100%; padding: 14px; background: linear-gradient(135deg, var(--blue-600), var(--blue-700)); color: white; border: none; border-radius: var(--radius); font-size: 15px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+.generate-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
+.generate-btn:active { transform: translateY(0); }
+.generate-btn.loading { background: linear-gradient(135deg, var(--gray-400), var(--gray-500)); cursor: not-allowed; }
+.generate-btn .btn-icon { font-size: 18px; }
+.script-card { background: white; border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
+.script-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--blue-500); opacity: 0; transition: opacity 0.3s ease; }
+.script-card:hover { border-color: var(--blue-300); box-shadow: var(--shadow); transform: translateX(4px); }
+.script-card:hover::before { opacity: 1; }
+.script-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+.script-name { font-weight: 600; color: var(--gray-800); font-size: 14px; }
+.script-match { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 12px; background: linear-gradient(135deg, var(--success), #059669); color: white; }
+.script-match.medium { background: linear-gradient(135deg, var(--warning), #d97706); }
+.script-desc { font-size: 12px; color: var(--gray-500); line-height: 1.5; margin-bottom: 10px; }
+.script-meta { display: flex; gap: 12px; font-size: 11px; color: var(--gray-400); }
+.script-meta span { display: flex; align-items: center; gap: 4px; }
+.learning-item { background: white; border: 1px solid var(--gray-200); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 10px; transition: all 0.2s ease; }
+.learning-item:hover { border-color: var(--blue-300); }
+.learning-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.learning-scene { font-weight: 600; font-size: 13px; color: var(--gray-800); }
+.learning-date { font-size: 11px; color: var(--gray-400); }
+.learning-content { font-size: 12px; line-height: 1.6; color: var(--gray-600); }
+.learning-content .correction-label { display: inline-block; padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: 600; margin-right: 4px; }
+.correction-original { background: #fef2f2; color: var(--error); }
+.correction-fixed { background: #f0fdf4; color: var(--success); }
+.right-panel { display: flex; flex-direction: column; overflow: hidden; }
+.output-header { background: white; border-bottom: 1px solid var(--gray-200); padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; }
+.output-title { font-size: 16px; font-weight: 600; color: var(--gray-800); display: flex; align-items: center; gap: 8px; }
+.output-actions { display: flex; gap: 8px; }
+.action-btn { padding: 8px 14px; border: 1px solid var(--gray-200); background: white; border-radius: var(--radius-sm); font-size: 13px; color: var(--gray-600); cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s ease; font-weight: 500; }
+.action-btn:hover { border-color: var(--blue-300); color: var(--blue-600); background: var(--blue-50); }
+.action-btn.primary { background: var(--blue-600); color: white; border-color: var(--blue-600); }
+.action-btn.primary:hover { background: var(--blue-700); }
+.output-content { flex: 1; overflow-y: auto; padding: 24px; }
+.output-content::-webkit-scrollbar { width: 8px; }
+.output-content::-webkit-scrollbar-track { background: transparent; }
+.output-content::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 4px; }
+.empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; text-align: center; color: var(--gray-400); }
+.empty-state-icon { font-size: 64px; margin-bottom: 16px; opacity: 0.5; }
+.empty-state-title { font-size: 18px; font-weight: 600; color: var(--gray-600); margin-bottom: 8px; }
+.empty-state-desc { font-size: 14px; max-width: 400px; line-height: 1.6; }
+.sql-section { margin-bottom: 24px; }
+.sql-section-title { font-size: 14px; font-weight: 600; color: var(--gray-700); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.sql-block { background: var(--gray-900); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-lg); }
+.sql-header { background: var(--gray-800); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; }
+.sql-lang { font-size: 12px; color: var(--accent-light); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.sql-actions { display: flex; gap: 8px; }
+.sql-copy-btn { padding: 6px 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: var(--gray-300); border-radius: 6px; font-size: 12px; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: all 0.2s ease; }
+.sql-copy-btn:hover { background: rgba(255,255,255,0.2); color: white; }
+.sql-copy-btn.copied { background: var(--success); border-color: var(--success); color: white; }
+.sql-code { padding: 20px; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; line-height: 1.7; color: #e2e8f0; white-space: pre; }
+.sql-code::-webkit-scrollbar { height: 6px; }
+.sql-code::-webkit-scrollbar-thumb { background: var(--gray-600); border-radius: 3px; }
+.sql-kw { color: #c084fc; font-weight: 500; }
+.sql-fn { color: #60a5fa; }
+.sql-str { color: #34d399; }
+.sql-num { color: #fbbf24; }
+.sql-cmt { color: #64748b; font-style: italic; }
+.sql-col { color: #f472b6; }
+.info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.info-card { background: white; border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-sm); }
+.info-card-title { font-size: 14px; font-weight: 600; color: var(--gray-700); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+.info-card-title .card-icon { font-size: 18px; }
+.info-table { width: 100%; border-collapse: collapse; }
+.info-table th, .info-table td { padding: 10px 12px; text-align: left; font-size: 12px; border-bottom: 1px solid var(--gray-100); }
+.info-table th { font-weight: 600; color: var(--gray-600); background: var(--gray-50); }
+.info-table td { color: var(--gray-700); }
+.info-table tr:last-child td { border-bottom: none; }
+.param-tag { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: var(--blue-50); border: 1px solid var(--blue-200); border-radius: 16px; font-size: 12px; color: var(--blue-700); margin: 2px; }
+.param-tag .required { color: var(--error); font-weight: 600; }
+.confirm-dialog { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; visibility: hidden; transition: all 0.3s ease; }
+.confirm-dialog.active { opacity: 1; visibility: visible; }
+.confirm-box { background: white; border-radius: var(--radius); padding: 32px; max-width: 440px; width: 90%; box-shadow: var(--shadow-xl); transform: scale(0.9); transition: transform 0.3s ease; }
+.confirm-dialog.active .confirm-box { transform: scale(1); }
+.confirm-icon { font-size: 48px; text-align: center; margin-bottom: 16px; }
+.confirm-title { font-size: 18px; font-weight: 600; color: var(--gray-800); text-align: center; margin-bottom: 8px; }
+.confirm-desc { font-size: 14px; color: var(--gray-500); text-align: center; line-height: 1.6; margin-bottom: 24px; }
+.confirm-actions { display: flex; gap: 12px; }
+.confirm-btn { flex: 1; padding: 12px; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+.confirm-btn.yes { background: linear-gradient(135deg, var(--blue-600), var(--blue-700)); color: white; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
+.confirm-btn.yes:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(37,99,235,0.4); }
+.confirm-btn.no { background: var(--gray-100); color: var(--gray-600); }
+.confirm-btn.no:hover { background: var(--gray-200); }
+.loading-dots { display: inline-flex; gap: 4px; }
+.loading-dots span { width: 6px; height: 6px; background: white; border-radius: 50%; animation: loadingBounce 1.4s infinite ease-in-out both; }
+.loading-dots span:nth-child(1) { animation-delay: -0.32s; }
+.loading-dots span:nth-child(2) { animation-delay: -0.16s; }
+@keyframes loadingBounce { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+.toast { position: fixed; bottom: 24px; right: 24px; background: var(--gray-800); color: white; padding: 14px 20px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 500; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 8px; z-index: 1001; transform: translateY(100px); opacity: 0; transition: all 0.3s ease; }
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { background: linear-gradient(135deg, #059669, var(--success)); }
+.toast.error { background: linear-gradient(135deg, #dc2626, var(--error)); }
+.match-banner { background: linear-gradient(135deg, #f0fdf4, #dcfce7); border: 1px solid #bbf7d0; border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+.match-banner-title { font-weight: 600; color: #166534; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.match-banner-desc { font-size: 13px; color: #15803d; line-height: 1.5; }
+.match-banner-actions { display: flex; gap: 8px; margin-top: 12px; }
+.use-script-btn { padding: 8px 16px; background: var(--success); color: white; border: none; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; }
+.use-script-btn:hover { opacity: 0.9; }
+.no-confirm-banner { background: linear-gradient(135deg, #fef3c7, #fde68a); border: 1px solid #fbbf24; border-radius: var(--radius); padding: 16px; margin-bottom: 16px; text-align: center; }
+.no-confirm-banner p { color: #92400e; font-size: 14px; margin-bottom: 10px; }
+.no-confirm-btns { display: flex; gap: 8px; justify-content: center; }
+.no-confirm-btns button { padding: 8px 20px; border: none; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; }
+.btn-yes { background: var(--success); color: white; }
+.btn-no { background: var(--gray-200); color: var(--gray-600); }
+@media (max-width: 1024px) { .main-container { grid-template-columns: 1fr; } .left-panel { max-height: 50vh; } .header-stats { display: none; } }
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div>
+<header class="header">
+  <div class="logo"><div class="logo-icon">📊</div><h1>Tax<span>SQL</span></h1></div>
+  <div class="header-stats">
+    <div class="stat-item"><div class="stat-value" id="scriptCount">0</div><div class="stat-label">可复用脚本</div></div>
+    <div class="stat-item"><div class="stat-value" id="learningCount">0</div><div class="stat-label">学习记录</div></div>
+    <div class="stat-item"><div class="stat-value" id="tableCount">0</div><div class="stat-label">数据表</div></div>
+  </div>
+</header>
+<div class="main-container">
+  <div class="left-panel">
+    <div class="panel-tabs">
+      <div class="panel-tab active" data-tab="input"><span class="tab-icon">✏️</span> 需求输入</div>
+      <div class="panel-tab" data-tab="scripts"><span class="tab-icon">📁</span> 脚本匹配 <span class="tab-badge" id="matchCount">0</span></div>
+      <div class="panel-tab" data-tab="learning"><span class="tab-icon">🧠</span> 学习记忆</div>
+    </div>
+    <div class="panel-content">
+      <div class="tab-panel active" id="input-tab">
+        <div class="input-section">
+          <div class="input-label"><span class="label-icon">📝</span> 报表需求描述</div>
+          <textarea class="input-textarea" id="requirement" placeholder="请描述您的报表需求...&#10;&#10;例如：查询2024年1月至12月某地区增值税纳税人的申报情况"></textarea>
+        </div>
+        <div class="quick-prompts">
+          <div class="quick-prompts-title">快速模板</div>
+          <div class="prompt-chips">
+            <div class="prompt-chip" data-prompt="统计截至2024年12月底的登记纳税人总数">登记户数统计</div>
+            <div class="prompt-chip" data-prompt="查询2024年新办纳税人户数，按月统计">新办户数统计</div>
+            <div class="prompt-chip" data-prompt="统计2024年办理注销的纳税人数量">注销户数统计</div>
+            <div class="prompt-chip" data-prompt="查询近3年转为非正常户的纳税人">非正常户统计</div>
+            <div class="prompt-chip" data-prompt="统计某纳税人2024年缴纳的增值税总额">增值税统计</div>
+            <div class="prompt-chip" data-prompt="查询某企业2024年利润表数据">利润表查询</div>
+          </div>
+        </div>
+        <button class="generate-btn" id="generateBtn" onclick="generateSQL()">
+          <span class="btn-icon">⚡</span><span id="btnText">生成 SQL</span>
+          <div class="loading-dots" style="display:none" id="loadingDots"><span></span><span></span><span></span></div>
+        </button>
+      </div>
+      <div class="tab-panel" id="scripts-tab"><div id="scriptsList">加载中...</div></div>
+      <div class="tab-panel" id="learning-tab"><div id="learningList">加载中...</div></div>
+    </div>
+  </div>
+  <div class="right-panel">
+    <div class="output-header">
+      <div class="output-title"><span>📋</span> SQL 输出结果</div>
+      <div class="output-actions">
+        <button class="action-btn" onclick="copySQL()"><span>📋</span> 复制 SQL</button>
+        <button class="action-btn primary" onclick="confirmSave()"><span>💾</span> 保存到脚本库</button>
+      </div>
+    </div>
+    <div class="output-content" id="outputContent">
+      <div class="empty-state"><div class="empty-state-icon">🎯</div><div class="empty-state-title">等待输入需求</div><div class="empty-state-desc">请在左侧描述您的报表需求，系统将自动匹配脚本或生成 SQL</div></div>
+    </div>
+  </div>
+</div>
+<div class="confirm-dialog" id="confirmDialog">
+  <div class="confirm-box">
+    <div class="confirm-icon">✅</div>
+    <div class="confirm-title">确认保存脚本</div>
+    <div class="confirm-desc">是否将此 SQL 保存到可复用脚本库？<br>保存后，下次类似需求将优先匹配此脚本</div>
+    <div class="confirm-actions">
+      <button class="confirm-btn no" onclick="closeConfirm()">取消</button>
+      <button class="confirm-btn yes" onclick="saveScript()">确认保存</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+// ============ 内置数据 ============
+const SCRIPTS = [
+  { id:1, name:'登记户数统计', keywords:['登记','户数','纳税人','统计'], desc:'统计截至某时点已办理税务登记的有效纳税人', usage:12, sql:`SELECT a.djxh, '登记口径' ywym, '登记户数' zbm, '' dlz, '户' dldw, CAST(now() AS STRING) tjrq, a.djrq zdysj, '登记日期' zdysjmc\nFROM hx_dj.dj_nsrxx a\nWHERE a.yxbz = 'Y'\n  AND a.kqccsztdjbz = 'N'\n  AND CAST(a.kzztdjlx_dm AS DOUBLE) >= 1110\n  AND CAST(a.kzztdjlx_dm AS DOUBLE) <= 1137\n  AND a.nsrzt_dm IN ('02','03','04','05','06')` },
+  { id:2, name:'新办户数统计', keywords:['新办','户数','登记','统计'], desc:'统计统计时间范围内新办税务登记的纳税人', usage:8, sql:`SELECT a.djxh, '登记口径' ywym, '新办户数' zbm, '' dlz, '户' dldw, CAST(now() AS STRING) tjrq, a.djrq zdysj, '登记日期' zdysjmc\nFROM hx_dj.dj_nsrxx a\nWHERE a.yxbz = 'Y'\n  AND a.kqccsztdjbz = 'N'\n  AND CAST(a.kzztdjlx_dm AS DOUBLE) >= 1110\n  AND CAST(a.kzztdjlx_dm AS DOUBLE) <= 1137\n  AND a.nsrzt_dm IN ('02','03','04','05','06')\n  AND SUBSTR(a.djrq, 1, 10) >= SUBSTR(CAST(TRUNC(now(), 'yy') AS STRING), 1, 10)` },
+  { id:3, name:'注销户数统计', keywords:['注销','户数','统计'], desc:'统计统计时间范围内办理注销的纳税人', usage:6, sql:`SELECT a.djxh, '登记口径' ywym, '注销户数' zbm, '' dlz, '户' dldw, CAST(now() AS STRING) tjrq, c.lrrq zdysj, '注销日期' zdysjmc, c.YXQQ\nFROM hx_dj.dj_nsrxx a\nINNER JOIN (\n  SELECT b.*, ROW_NUMBER() OVER(PARTITION BY b.djxh ORDER BY b.lrrq DESC) rn\n  FROM hx_dj.DJ_NSRZTBGXXB b\n  WHERE b.nsrzt_dm = '07'\n) c ON a.djxh = c.djxh\nWHERE a.kqccsztdjbz = 'N' AND c.rn = 1` },
+  { id:4, name:'非正常户数统计', keywords:['非正常','户数','统计','走逃'], desc:'统计转为非正常户的纳税人', usage:4, sql:`SELECT a.djxh, '登记口径' ywym, '非正常户数' zbm, '' dlz, '户' dldw, CAST(now() AS STRING) tjrq, c.lrrq zdysj, '转非日期' zdysjmc, c.YXQQ\nFROM hx_dj.dj_nsrxx a\nINNER JOIN (\n  SELECT b.*, ROW_NUMBER() OVER(PARTITION BY b.djxh ORDER BY b.lrrq DESC) rn\n  FROM hx_dj.DJ_NSRZTBGXXB b\n  WHERE b.nsrzt_dm IN ('05', '08')\n) c ON a.djxh = c.djxh\nWHERE a.kqccsztdjbz = 'N' AND c.rn = 1` },
+  { id:5, name:'纳税人缴纳税款统计', keywords:['税款','缴纳','入库','统计','税'], desc:'统计统计期间内缴纳的各项税款总额，扣除退税', usage:15, sql:`WITH rkje AS (\n  SELECT rk.djxh, rk.rkrq, SUM(NVL(rk.sjje, 0)) sjje FROM (\n    SELECT t.djxh, t.sjje, TO_DATE(b.rkrq) rkrq\n    FROM hx_zs.zs_wsz t, hx_zs.zs_jks b, hx_zs.zs_yjsf s\n    WHERE t.hzspuuid = b.spuuid AND t.zsuuid = s.zsuuid\n      AND b.zsuuid IS NULL AND t.skssswjg_dm = b.SKSSSWJG_DM\n      AND COALESCE(t.tzlx_dm, '1') IN ('1', '2', '3', '4')\n      AND t.zsxm_dm LIKE '101%'\n      AND t.yskm_dm NOT IN (SELECT a.yskm_dm FROM hx_dm_qg.dm_gy_yskm a WHERE a.yskmmc RLIKE '退税' AND a.zsxm_dm LIKE '101%')\n    UNION ALL\n    SELECT t.djxh, t.sjje, TO_DATE(t.rkrq) rkrq\n    FROM hx_zs.zs_jks t, hx_zs.zs_yjsf s\n    WHERE t.zsuuid = s.zsuuid AND t.zsuuid IS NOT NULL\n      AND COALESCE(t.tzlx_dm, '1') IN ('1', '2', '3', '4')\n      AND t.zsxm_dm LIKE '101%'\n      AND t.yskm_dm NOT IN (SELECT a.yskm_dm FROM hx_dm_qg.dm_gy_yskm a WHERE a.yskmmc RLIKE '退税' AND a.zsxm_dm LIKE '101%')\n  ) rk GROUP BY rk.djxh, rk.rkrq\n),\nthje AS (\n  SELECT t.djxh, TO_DATE(t.thrq_1) thrq_1, SUM(NVL(-t.SE, 0)) SE\n  FROM hx_zs.zs_srths t\n  WHERE COALESCE(t.tzlx_dm, '1') IN ('1', '2', '3', '4') AND t.zsxm_dm LIKE '101%'\n    AND t.yskm_dm NOT IN (SELECT a.yskm_dm FROM hx_dm_qg.dm_gy_yskm a WHERE a.yskmmc RLIKE '退税' AND a.zsxm_dm LIKE '101%')\n  GROUP BY t.djxh, TO_DATE(t.thrq_1)\n)\nSELECT jg.djxh, '税款入库' ywym, '纳税人缴纳税款' zbm, SUM(jg.sjje) dlz, '元' dldw,\n  CAST(now() AS STRING) tjrq, CAST(jg.rkrq AS STRING) zdysj, '入库日期' zdysjmc\nFROM (SELECT r.djxh, CAST(r.sjje AS DECIMAL(38,6)) sjje, r.rkrq FROM rkje r\n  UNION ALL SELECT t.djxh, t.SE, t.thrq_1 FROM thje t) jg\nWHERE 1=1 GROUP BY jg.djxh, jg.rkrq` },
+  { id:6, name:'纳税人缴纳增值税统计', keywords:['增值税','缴纳','统计','10101'], desc:'统计统计期间内缴纳的增值税税额', usage:10, sql:`-- 将示例5中的 t.zsxm_dm LIKE '101%' 替换为 t.zsxm_dm = '10101' 即可\n-- 核心过滤条件：t.zsxm_dm = '10101'` },
+  { id:7, name:'纳税人缴纳企业所得税统计', keywords:['企业所得税','缴纳','统计','10104'], desc:'统计统计期间内缴纳的企业所得税税额', usage:7, sql:`-- 将示例5中的 t.zsxm_dm LIKE '101%' 替换为 t.zsxm_dm = '10104' 即可\n-- 核心过滤条件：t.zsxm_dm = '10104'` },
+];
+
+const SQL_TEMPLATES = {
+  registration: (req) => {
+    if (/注销/.test(req)) return SCRIPTS[2].sql;
+    if (/新办/.test(req)) return SCRIPTS[1].sql;
+    if (/非正常/.test(req)) return SCRIPTS[3].sql;
+    return SCRIPTS[0].sql;
+  },
+  tax_payment: (req) => {
+    if (/增值税/.test(req)) return `WITH rkje AS (\n  SELECT rk.djxh, rk.rkrq, SUM(NVL(rk.sjje, 0)) sjje FROM (\n    SELECT t.djxh, t.sjje, TO_DATE(b.rkrq) rkrq\n    FROM hx_zs.zs_wsz t, hx_zs.zs_jks b, hx_zs.zs_yjsf s\n    WHERE t.hzspuuid = b.spuuid AND t.zsuuid = s.zsuuid\n      AND b.zsuuid IS NULL AND t.skssswjg_dm = b.SKSSSWJG_DM\n      AND COALESCE(t.tzlx_dm, '1') IN ('1', '2', '3', '4')\n      AND t.zsxm_dm = '10101'\n      AND t.yskm_dm NOT IN (SELECT a.yskm_dm FROM hx_dm_qg.dm_gy_yskm a WHERE a.yskmmc RLIKE '退税' AND a.zsxm_dm = '10101')\n    UNION ALL\n    SELECT t.djxh, t.sjje, TO_DATE(t.rkrq) rkrq\n    FROM hx_zs.zs_jks t, hx_zs.zs_yjsf s\n    WHERE t.zsuuid = s.zsuuid AND t.zsuuid IS NOT NULL\n      AND COALESCE(t.tzlx_dm, '1') IN ('1', '2', '3', '4')\n      AND t.zsxm_dm = '10101'\n      AND t.yskm_dm NOT IN (SELECT a.yskm_dm FROM hx_dm_qg.dm_gy_yskm a WHERE a.yskmmc RLIKE '退税' AND a.zsxm_dm = '10101')\n  ) rk GROUP BY rk.djxh, rk.rkrq\n)\nSELECT jg.djxh, '税款入库' ywym, '增值税' zbm, SUM(jg.sjje) dlz, '元' dldw,\n  CAST(now() AS STRING) tjrq, CAST(jg.rkrq AS STRING) zdysj\nFROM (SELECT r.djxh, CAST(r.sjje AS DECIMAL(38,6)) sjje, r.rkrq FROM rkje r) jg\nGROUP BY jg.djxh, jg.rkrq`;
+    if (/企业所得税/.test(req)) return `SELECT a.djxh, a.nsrsbh, a.nsrmc, SUM(NVL(t.sjje, 0)) total_tax\nFROM hx_dj.dj_nsrxx a\nINNER JOIN hx_zs.zs_wsz t ON a.djxh = t.djxh\nWHERE a.yxbz = 'Y' AND a.kqccsztdjbz = 'N'\n  AND t.zsxm_dm = '10104'\n  AND TO_DATE(t.skssqq) >= TO_DATE('2024-01-01')\n  AND TO_DATE(t.skssqz) <= TO_DATE('2024-12-31')\nGROUP BY a.djxh, a.nsrsbh, a.nsrmc`;
+    if (/个税/.test(req) || /个人/.test(req)) return `SELECT a.djxh, a.nsrsbh, a.nsrmc, SUM(NVL(t.sjje, 0)) total_tax\nFROM hx_dj.dj_nsrxx a\nINNER JOIN hx_zs.zs_wsz t ON a.djxh = t.djxh\nWHERE a.yxbz = 'Y' AND a.kqccsztdjbz = 'N'\n  AND t.zsxm_dm = '10105'\nGROUP BY a.djxh, a.nsrsbh, a.nsrmc`;
+    return SCRIPTS[4].sql;
+  },
+  financial: () => `SELECT a.nsrsbh, a.nsrmc, l.zylwsr, l.yyzzsr, l.yysr, l.yycb, l.lrze, l.jlr, z.zcz, z.ldzc, z.gdzc, z.fzhj\nFROM hx_dj.dj_nsrxx a\nLEFT JOIN lsy_dwkb.kb_cwbb_lrb l ON a.djxh = l.djxh\nLEFT JOIN lsy_dwkb.kb_cwbb_zcfzb z ON a.djxh = z.djxh\nWHERE a.yxbz = 'Y' AND a.kqccsztdjbz = 'N'`,
+  risk: () => `SELECT r.fxdj, r.ydfs_mc, r.ydczzt_mc, COUNT(DISTINCT r.rwuuid) task_count\nFROM lsy_dwkb.yts_qlrw_bzh r\nWHERE r.ydczzt_dm IS NOT NULL\nGROUP BY r.fxdj, r.ydfs_mc, r.ydczzt_mc\nORDER BY task_count DESC`,
+  default: () => `SELECT a.djxh, a.nsrsbh, a.nsrmc, COUNT(DISTINCT t.zsuuid) tax_count, SUM(NVL(t.sjje, 0)) total_tax\nFROM hx_dj.dj_nsrxx a\nLEFT JOIN hx_zs.zs_wsz t ON a.djxh = t.djxh\nWHERE a.yxbz = 'Y' AND a.kqccsztdjbz = 'N' AND a.nsrzt_dm IN ('02','03','04','05','06')\nGROUP BY a.djxh, a.nsrsbh, a.nsrmc`
+};
+
+const TABLES = ['hx_dj.dj_nsrxx','hx_dj.dj_nsrztxxb','hx_zs.zs_wsz','hx_zs.zs_jks','hx_zs.zs_yjsf','hx_zs.zs_srths','hx_dm_qg.dm_gy_yskm','lsy_dwkb.kb_cwbb_lrb','lsy_dwkb.kb_cwbb_zcfzb','lsy_dwkb.yts_qlrw_bzh','lsy_dwkb.dw0_dj_nsrxx_gj'];
+
+// ============ 状态管理 ============
+let currentSQL = '';
+let currentRequirement = '';
+
+// ============ 工具函数 ============
+function extractKeywords(text) {
+  const kw = ['登记','新办','注销','非正常','增值税','企业所得税','个税','个人所得税','申报','税款','缴纳','利润','资产','风险','统计','户数'];
+  return kw.filter(k => text.includes(k));
+}
+
+function analyzeRequirement(req) {
+  const r = req.toLowerCase();
+  if (/登记|新办|注销|非正常/.test(r)) return 'registration';
+  if (/税款|缴纳|入库|增值税|所得税|个税/.test(r)) return 'tax_payment';
+  if (/利润|资产|负债|财务/.test(r)) return 'financial';
+  if (/风险|任务|应对/.test(r)) return 'risk';
+  return 'default';
+}
+
+function matchScripts(req) {
+  const kws = extractKeywords(req);
+  const results = [];
+  for (const s of SCRIPTS) {
+    let score = 0;
+    for (const kw of kws) {
+      if (s.name.includes(kw) || s.desc.includes(kw) || s.keywords.includes(kw)) score += 15;
+      if (s.name.includes(kw)) score += 10;
+    }
+    if (score > 0) results.push({...s, score: Math.min(score, 100)});
+  }
+  return results.sort((a, b) => b.score - a.score);
+}
+
+function highlightSQL(sql) {
+  return sql.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/(--[^\n]*)/g,'<span class="sql-cmt">$1</span>')
+    .replace(/\b(SELECT|FROM|WHERE|JOIN|LEFT|RIGHT|INNER|OUTER|ON|GROUP|ORDER|BY|HAVING|UNION|ALL|AND|OR|IN|NOT|LIKE|BETWEEN|IS|NULL|AS|WITH|CASE|WHEN|THEN|ELSE|END|OVER|PARTITION|DESC|ASC|DISTINCT|LIMIT)\b/g,'<span class="sql-kw">$1</span>')
+    .replace(/\b(SUM|COUNT|AVG|MAX|MIN|NVL|COALESCE|CAST|TO_DATE|TRUNC|SUBSTR|CONCAT|ROW_NUMBER|RANK|LAG|LEAD|NOW|YEARS_ADD|MONTHS_ADD|RLIKE)\b/g,'<span class="sql-fn">$1</span>')
+    .replace(/('[^']*')/g,'<span class="sql-str">$1</span>')
+    .replace(/\b(\d+\.?\d*)\b/g,'<span class="sql-num">$1</span>');
+}
+
+function showToast(msg, type='success') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ============ UI 交互 ============
+document.querySelectorAll('.panel-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.panel-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.tab + '-tab').classList.add('active');
+    if (tab.dataset.tab === 'scripts') renderScripts();
+    if (tab.dataset.tab === 'learning') renderLearning();
+  });
+});
+
+document.querySelectorAll('.prompt-chip').forEach(chip => {
+  chip.addEventListener('click', () => { document.getElementById('requirement').value = chip.dataset.prompt; });
+});
+
+function useScript(sql) {
+  currentSQL = sql;
+  document.getElementById('outputContent').innerHTML = renderSQLBlock(sql);
+  showToast('已加载脚本', 'success');
+}
+
+function generateSQL() {
+  const req = document.getElementById('requirement').value.trim();
+  if (!req) { showToast('请输入报表需求', 'error'); return; }
+  
+  const btn = document.getElementById('generateBtn');
+  btn.classList.add('loading');
+  document.getElementById('loadingDots').style.display = 'inline-flex';
+  document.getElementById('btnText').textContent = '生成中...';
+  currentRequirement = req;
+
+  setTimeout(() => {
+    const matches = matchScripts(req);
+    const output = document.getElementById('outputContent');
+    
+    if (matches.length > 0 && matches[0].score >= 60) {
+      // 匹配到脚本
+      const best = matches[0];
+      const label = best.score >= 80 ? '高匹配' : '中匹配';
+      const labelClass = best.score >= 80 ? '' : 'medium';
+      currentSQL = best.sql;
+      output.innerHTML = `
+        <div class="match-banner">
+          <div class="match-banner-title">✅ 找到匹配的脚本：${best.name}（${label} ${best.score}%）</div>
+          <div class="match-banner-desc">${best.desc}</div>
+          <div class="match-banner-actions">
+            <button class="use-script-btn" onclick="useScript(currentSQL)">使用该脚本</button>
+          </div>
+        </div>
+        ${renderSQLBlock(best.sql)}`;
+    } else {
+      // 生成新SQL
+      const type = analyzeRequirement(req);
+      currentSQL = SQL_TEMPLATES[type](req);
+      const typeLabels = {registration:'登记类',tax_payment:'征收类',financial:'财务报表',risk:'风险管理',default:'通用查询'};
+      const tables = TABLES.filter(t => {
+        const prefix = t.split('.')[0];
+        if (type === 'registration') return prefix === 'hx_dj';
+        if (type === 'tax_payment') return prefix === 'hx_zs' || prefix === 'hx_dm_qg';
+        if (type === 'financial') return t.includes('lsy_dwkb');
+        return true;
+      }).slice(0, 4);
+
+      output.innerHTML = `
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-card-title"><span class="card-icon">📊</span> 数据源</div>
+            <table class="info-table">
+              <tr><th>表名</th><th>来源</th></tr>
+              ${tables.map(t => `<tr><td><code>${t}</code></td><td>${t.startsWith('hx_')?'核心征管':t.startsWith('lsy')?'宽表':'代码'}</td></tr>`).join('')}
+            </table>
+          </div>
+          <div class="info-card">
+            <div class="info-card-title"><span class="card-icon">🏷️</span> 查询类型</div>
+            <p style="font-size:14px;color:var(--gray-700)">${typeLabels[type]}</p>
+            <div style="margin-top:8px">
+              <span class="param-tag">start_date <span class="required">*</span></span>
+              <span class="param-tag">end_date <span class="required">*</span></span>
+              <span class="param-tag">region_code</span>
+            </div>
+          </div>
+        </div>
+        ${renderSQLBlock(currentSQL)}
+        <div class="sql-section">
+          <div class="sql-section-title"><span>⚠️</span> 注意事项</div>
+          <div class="info-card">
+            <ul style="font-size:13px;color:var(--gray-600);line-height:2;padding-left:20px;">
+              <li>建议在非高峰时段执行此查询</li>
+              <li>大数据量查询建议先 <code style="background:var(--gray-100);padding:2px 6px;border-radius:4px;font-size:12px">LIMIT 100</code> 验证逻辑</li>
+            </ul>
+          </div>
+        </div>
+        <div class="no-confirm-banner">
+          <p>请确认生成的 SQL 是否能正确输出您想要的数据？</p>
+          <div class="no-confirm-btns">
+            <button class="btn-yes" onclick="confirmSave()">✅ 是，保存到脚本库</button>
+            <button class="btn-no" onclick="showToast('请告诉我需要调整的地方','error')">❌ 否，需要调整</button>
+          </div>
+        </div>`;
+    }
+    
+    btn.classList.remove('loading');
+    document.getElementById('loadingDots').style.display = 'none';
+    document.getElementById('btnText').textContent = '生成 SQL';
+  }, 800);
+}
+
+function renderSQLBlock(sql) {
+  return `<div class="sql-section">
+    <div class="sql-section-title"><span>💻</span> SQL 脚本</div>
+    <div class="sql-block">
+      <div class="sql-header">
+        <div class="sql-lang">HIVE SQL</div>
+        <div class="sql-actions"><button class="sql-copy-btn" onclick="copySQL(this)">📋 复制</button></div>
+      </div>
+      <div class="sql-code">${highlightSQL(sql)}</div>
+    </div>
+  </div>`;
+}
+
+function copySQL(btn) {
+  if (!currentSQL) { showToast('没有可复制的SQL','error'); return; }
+  navigator.clipboard.writeText(currentSQL).then(() => {
+    if (btn) { btn.classList.add('copied'); btn.innerHTML = '✅ 已复制'; setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = '📋 复制'; }, 2000); }
+    showToast('SQL 已复制到剪贴板', 'success');
+  });
+}
+
+function confirmSave() {
+  if (!currentSQL) { showToast('没有可保存的SQL','error'); return; }
+  document.getElementById('confirmDialog').classList.add('active');
+}
+
+function closeConfirm() { document.getElementById('confirmDialog').classList.remove('active'); }
+
+function saveScript() {
+  closeConfirm();
+  const kws = extractKeywords(currentRequirement);
+  const newScript = {
+    id: SCRIPTS.length + 1,
+    name: currentRequirement.substring(0, 30),
+    keywords: kws,
+    desc: currentRequirement,
+    usage: 1,
+    sql: currentSQL
+  };
+  SCRIPTS.push(newScript);
+  showToast('✅ 脚本已保存到可复用脚本库', 'success');
+  updateStats();
+}
+
+function renderScripts() {
+  const list = document.getElementById('scriptsList');
+  let html = '';
+  SCRIPTS.forEach(s => {
+    html += `<div class="script-card" onclick="useScript(\`${s.sql.replace(/`/g,'\\`').replace(/\\/g,'\\\\')}\`)">
+      <div class="script-card-header"><div class="script-name">${s.name}</div><div class="script-match">可用</div></div>
+      <div class="script-desc">${s.desc}</div>
+      <div class="script-meta"><span>🔄 使用 ${s.usage} 次</span></div>
+    </div>`;
+  });
+  if (!html) html = '<div style="text-align:center;padding:40px;color:var(--gray-400)">暂无脚本</div>';
+  list.innerHTML = html;
+  document.getElementById('matchCount').textContent = SCRIPTS.length;
+}
+
+function renderLearning() {
+  document.getElementById('learningList').innerHTML = `
+    <div class="learning-item">
+      <div class="learning-header"><div class="learning-scene">登记时间字段纠正</div></div>
+      <div class="learning-content"><span class="correction-label correction-original">原</span> 使用登记日期 djrq<br><span class="correction-label correction-fixed">正</span> 应使用录入日期 lrrq</div>
+    </div>
+    <div class="learning-item">
+      <div class="learning-header"><div class="learning-scene">纳税人状态过滤</div></div>
+      <div class="learning-content"><span class="correction-label correction-original">原</span> 包含状态 '01'（正常）<br><span class="correction-label correction-fixed">正</span> 仅包含 '02','03','04','05','06'</div>
+    </div>
+    <div class="learning-item">
+      <div class="learning-header"><div class="learning-scene">退税排除逻辑</div></div>
+      <div class="learning-content"><span class="correction-label correction-fixed">正</span> 增值税统计需排除含"退税"的预算科目</div>
+    </div>`;
+}
+
+function updateStats() {
+  document.getElementById('scriptCount').textContent = SCRIPTS.length;
+  document.getElementById('learningCount').textContent = 3;
+  document.getElementById('tableCount').textContent = TABLES.length;
+  document.getElementById('matchCount').textContent = SCRIPTS.length;
+}
+
+// 初始化
+updateStats();
+</script>
+</body>
+</html>
